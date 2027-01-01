@@ -57,8 +57,24 @@ Attackers either flood expensive endpoints (login emails, search, uploads) to ex
 Accepting user files crosses into binary parsing. An attacker can rename an HTML/JavaScript file to `logo.png` (MIME spoofing), embed `<script>` tags inside an SVG image (Stored XSS), or upload a tiny 50 KB compressed PNG that expands into 50,000 × 50,000 pixels and crashes your image worker with an out-of-memory (OOM) error. *(Deep dive: [Handling untrusted uploads](/blog/handling-untrusted-uploads).)*
 
 ### 7. SSRF & Forged Webhooks — *API ↔ External Services flow*
-- **SSRF (Server-Side Request Forgery)** targets **outbound** requests: when your backend fetches a user-supplied URL (for link previews or site audits), the attacker supplies an internal address like `http://169.254.169.254/latest/meta-data/` (cloud host credentials) or `http://127.0.0.1:6379` (internal Redis), turning your server into a proxy into its own private network. *(Deep dive: [Preventing SSRF](/blog/preventing-ssrf).)*
+- **SSRF (Server-Side Request Forgery)** targets **outbound** requests: when your backend fetches a user-supplied URL (for link previews or site audits), the attacker supplies an internal address like `http://169.254.169.254/latest/meta-data/` (cloud host credentials) or `http://127.0.0.1:6379` (internal cache), turning your server into a proxy into its own private network. *(Deep dive: [Preventing SSRF](/blog/preventing-ssrf).)*
 - **Forged webhooks** target **inbound** callbacks: because payment or email providers do not carry user session cookies, anyone on the internet who guesses your `/webhooks/*` URL can POST fake "payment succeeded" or "email bounced" events unless you verify cryptographic signatures on raw bytes. *(Deep dive: [Webhook security](/blog/webhook-security).)*
+
+### 8. Supply Chain & Secret Leaks — *Build & Deploy Pipeline*
+Attacks do not only arrive over production HTTP. A single leaked `.env` file or API key committed to git, a hijacked third-party npm/PyPI package, or an unpinned CI action running with deploy credentials can compromise the entire platform before a single user request arrives. *(Deep dive: [Secrets management](/blog/secrets-management) and [Supply chain security](/blog/supply-chain-security).)*
+
+## Traffic spikes, network partitions, and CAP: Availability is part of security
+
+In a microservice or distributed SaaS architecture, you cannot separate security from reliability. Every arrow on the architecture map crosses an unreliable network, and every service must assume it will face **short-term extreme traffic spikes, packet loss, network partitions, and sudden machine crashes** — whether caused by a malicious DDoS or a legitimate retry storm.
+
+When a network partition (**P** in the **CAP theorem**) hits, every security control is forced to choose between **Consistency (Fail-Closed)** and **Availability (Fail-Open)**:
+
+| Boundary / Failure scenario | Risk if handled wrong | Recommended CAP choice & control |
+| --- | --- | --- |
+| **A. Traffic spikes & retry storms** (DDoS, viral burst, cascading retries) | Slow downstream service exhausts worker/DB pools and takes down the entire SaaS | Absorb floods at Edge/Ingress, shed load with `429`/`503` + `Retry-After`, buffer heavy work in a bounded **Message Queue**, and wrap internal calls in timeouts and **circuit breakers** |
+| **B. Partition on AuthN / AuthZ / KMS / Primary DB** | Allowing requests through when permissions cannot be verified causes an immediate breach | **CP (Fail-Closed):** return `503 Service Unavailable`. Never bypass token verification, tenant checks, or signature checks during an outage |
+| **B. Partition on Rate-Limit Cache (Redis)** | A brief Redis restart takes down the whole product for every legitimate customer | **AP (Fail-Open with edge backstop):** allow requests through at the app layer while Edge rate limits still guard the front door, and fire a high-priority alert |
+| **C. Packet loss, worker crash & duplicate delivery** | Retried HTTP requests, queued jobs, or webhooks charge a customer twice or corrupt state | Design every write and consumer to be **idempotent** (`Idempotency-Key` on writes, `UNIQUE (provider, event_id)` deduplication inside the same DB transaction) |
 
 ## Three boundaries where real bugs happen
 

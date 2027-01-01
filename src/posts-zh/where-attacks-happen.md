@@ -51,8 +51,24 @@ title: "攻擊發生在哪裡：從系統架構畫出信任邊界與威脅地圖
 開放使用者上傳檔案等於直接把未知二進位資料交給解析器。攻擊者可以把 HTML／JavaScript 改副檔名成 `logo.png`（MIME 偽造）、在 SVG 向量圖裡偷塞 `<script>` 觸發 Stored XSS，或是上傳一張壓縮後只有 50 KB、解開卻是 50,000 × 50,000 像素的 PNG「解壓縮炸彈」，瞬間把圖片處理 worker 吃到 OOM（記憶體耗盡）當機。*（深入閱讀：[Handling untrusted uploads](/blog/handling-untrusted-uploads)。）*
 
 ### 7. SSRF 與偽造 Webhook——*API ↔ External Services 雙向資料流*
-- **SSRF（Server-Side Request Forgery，伺服器端請求偽造）** 打的是**對外**資料流：當後端幫使用者抓網址（做連結預覽或網站檢查）時，攻擊者故意填進內網位址，例如 `http://169.254.169.254/latest/meta-data/`（雲端主機的臨時 IAM 憑證介面）或 `http://127.0.0.1:6379`（內網 Redis），讓你的伺服器變成打進自家內網的跳板。*（深入閱讀：[Preventing SSRF](/blog/preventing-ssrf)。）*
+- **SSRF（Server-Side Request Forgery，伺服器端請求偽造）** 打的是**對外**資料流：當後端幫使用者抓網址（做連結預覽或網站檢查）時，攻擊者故意填進內網位址，例如 `http://169.254.169.254/latest/meta-data/`（雲端主機的臨時 IAM 憑證介面）或 `http://127.0.0.1:6379`（內網快取），讓你的伺服器變成打進自家內網的跳板。*（深入閱讀：[Preventing SSRF](/blog/preventing-ssrf)。）*
 - **偽造 Webhook** 打的是**由外部打進來**的回呼：金流或寄信服務通知你時不會帶瀏覽器 session cookie，所以網路上任何猜到 `/webhooks/*` 網址的人都能直接 POST 假的「付款成功」或「信件退信」事件——除非你對原始 bytes 驗證密碼學簽章。*（深入閱讀：[Webhook security](/blog/webhook-security)。）*
+
+### 8. 供應鏈攻擊與密鑰外洩——*建置與部署管線（CI/CD）*
+攻擊不見得是從正式環境的 HTTP 打進來的。只要有一份 `.env` 或 API key 被不小心 commit 進 git、某個第三方 npm／PyPI 套件遭劫持，或是 CI workflow 用了未鎖定 commit SHA 的外部 Action，攻擊者就能在第一個使用者請求進來之前直接拿下整套系統。*（深入閱讀：[Secrets management](/blog/secrets-management) 與 [Supply chain security](/blog/supply-chain-security)。）*
+
+## 高流量衝擊、網路分區與 CAP：可用性本身就是資安
+
+在 microservice 或分散式 SaaS 架構裡，資安（CIA 三要素：機密性、完整性、**可用性**）與系統可靠度本來就無法切割。架構圖上的每一條箭頭都是不可靠的網路連線，每一個 service 都必須假設自己隨時會遇到**短時間極高流量、封包遺失、網路分區與機器突然中斷**——不管背後是惡意 DDoS 還是部分故障引發的重試風暴（retry storm）。
+
+當網路分區（**CAP 定理**裡的 **P**）發生時，每一道資安防線都必須明確在**一致性（C：Fail-Closed，寧可拒絕）**與**可用性（A：Fail-Open，優先服務）**之間選邊站：
+
+| 邊界／故障情境 | 處理錯誤的後果 | 建議的 CAP 選擇與防護設計 |
+| --- | --- | --- |
+| **A. 短時間極高流量與重試風暴**（DDoS、爆量流量、連鎖重試） | 單一慢服務把執行緒／資料庫連線池吃乾，拖垮整座 SaaS | 在 Edge／Ingress 吸收洪峰、回 `429`/`503` 搭配 `Retry-After` 實施 backpressure、用有上限的 **Message Queue** 緩衝重工作，並在內部呼叫加上 timeout 與 **Circuit Breaker** |
+| **B. AuthN / AuthZ / KMS / 主資料庫發生網路分區** | 無法驗證權限卻放行請求，直接造成跨租戶外洩 | **CP（Fail-Closed）：** 直接回 `503 Service Unavailable`。故障期間絕不跳過 token 驗簽、租戶權限檢查或 webhook 簽章驗證 |
+| **B. Rate-Limit 快取（Redis）發生網路分區** | Redis 短暫重啟就讓所有正常付費客戶進不去網站 | **AP（Fail-Open ＋ Edge 兜底）：** 應用層先放行並立刻觸發高優先告警，靠最前面的 Edge 限流頂住明顯洪峰 |
+| **C. 封包遺失、機器中斷與重複送達** | Client、Queue 或 Webhook 重試導致重複扣款或資料狀態錯亂 | 所有寫入與背景消費者都做成**冪等（Idempotent）**：寫入帶 `Idempotency-Key`，Webhook 與 job 在同一個 DB transaction 內做 `UNIQUE` 去重 |
 
 ## 最容易爆開的三條邊界
 
