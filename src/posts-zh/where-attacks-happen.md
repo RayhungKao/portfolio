@@ -1,20 +1,20 @@
 ---
-title: "攻擊發生在哪裡：跨瀏覽器、edge、伺服器與儲存層的信任邊界"
+title: "攻擊發生在哪裡：從系統架構畫出信任邊界與威脅地圖"
 ---
 
-**你會學到：** 什麼才是真正的 trust boundary（信任邊界）、現代 web app 裡的五條邊界、每一站沒驗證時實際會怎麼出事，以及為什麼「非瀏覽器呼叫端」與「對外請求」是最容易被忽略的隱藏邊界。
+**你會學到：** 怎麼把任何現代 web app 抽象成六個核心服務與五條 trust boundary（信任邊界）、每一種主流攻擊（XSS、CSRF、Origin Bypass、IDOR、SQL 注入、SSRF、惡意上傳、偽造 webhook）**究竟出現在架構圖的哪個位置**、這些威脅用白話講到底在做什麼，以及發 PR 前兩分鐘就能抓出邊界漏洞的檢查習慣。
 
 資安漏洞很少從「密碼學被破解」開始。沒有人會去暴力破解 AES-256 或 SHA-256 來打一個普通的網站。絕大多數的入侵，是因為某一個元件**信任了從「較不可信」元件跨過來的資料**，卻沒有先驗證它的來源、格式或權限。
 
-這條線，就是 **trust boundary**。
+這條線，就是 **trust boundary**。在談任何防禦工具或 HTTP header 之前，最好的起點是先回到 system design，把整座系統的服務與資料流畫出來。
 
-## 五站，五條邊界
+## 從系統設計抽象化：五站，五條邊界
 
-追蹤一個典型的請求，從使用者的瀏覽器走進一套現代架構——最前面是 CDN edge，後面是 Next.js Backend-for-Frontend（BFF）、獨立的 HTTP API、關聯式資料庫與物件儲存，再加上對第三方服務的呼叫：
+把框架名稱拿掉，幾乎所有線上 web 應用都能抽象成同一套六元件資料流：**Browser（瀏覽器）** 透過 **Edge / CDN** 連到 **Web app（BFF）**，再呼叫後面的 **API**；API 背後接的是 **DB 與 Object Storage（資料庫與物件儲存）**、負責重工作的 **Async Worker（非同步背景程式）**，以及雙向往來的 **External services（外部服務：對外抓網址、寄信、金流與 webhook）**：
 
 ![Five trust boundaries in a modern web stack](diagram:security-trust-boundaries)
 
-每一個箭頭都代表兩側元件不共享相同的身分、權限，也沒有辦法直接檢查對方。下表整理了每一條邊界跨過去的東西、開發者最常犯的錯誤假設，以及接收方必須拿出的驗證證據：
+每一條虛線都代表兩側元件不共享相同的身分、權限，也沒有辦法直接檢查對方：
 
 | 邊界 | 跨過去的東西 | 常見的錯誤假設 | 邊界上必須做的驗證 |
 | --- | --- | --- | --- |
@@ -24,9 +24,39 @@ title: "攻擊發生在哪裡：跨瀏覽器、edge、伺服器與儲存層的�
 | 4. API → Storage | SQL query、object key、檔案 bytes | 「不可變的資料列或存進去的檔案寫完就不會變了。」 | 參數化查詢、最小權限 DB role、trigger 與讀取時 SHA-256 驗證 |
 | 5. API → External services | 對外抓網址、寄信、webhook、金流呼叫 | 「使用者貼的網址一定在公網上，而且回應很快。」 | 連線當下驗證解析後的 IP、手動追轉址並重驗、設 timeout 與大小上限 |
 
+## 威脅地圖：七大主流攻擊分別打在哪個服務與資料流
+
+把所有常見的 web 資安威脅直接釘在同一張系統設計圖上，資安就不再是一堆零散難背的英文縮寫——每一種攻擊都對應到**特定的服務或資料流箭頭**：
+
+![System design threat map: where major web attacks strike](diagram:security-threat-map)
+
+在後續章節深入各層防禦之前，先用白話講清楚地圖上這七種威脅**到底怎麼發生、會破壞什麼、又出現在哪一條資料流**。
+
+### 1. XSS（Cross-Site Scripting，跨站腳本攻擊）——*瀏覽器渲染流程*
+攻擊者把惡意 JavaScript 偷渡進應用程式會顯示的字串裡（例如帳號名稱、留言或網址參數）。當其他使用者打開頁面時，瀏覽器分不清哪段是你的程式、哪段是攻擊者的字串，於是直接用你的網域權限執行它。腳本一旦跑起來，就能讀走畫面上的私密資料、偷走存在 `localStorage` 的登入 token，或冒充受害者呼叫你的 API。*（深入閱讀：[XSS from first principles](/blog/xss-from-first-principles) 與 [Strict CSP](/blog/strict-csp-vs-allowlists)。）*
+
+### 2. CSRF（Cross-Site Request Forgery，跨站請求偽造）——*瀏覽器 → Edge / BFF 的 cookie 資料流*
+只要網站用 session cookie 維持登入，瀏覽器在發請求給你的網域時會自動把 cookie 帶上去。攻擊者的惡意網頁（`evil.example`）可以藏一個自動送出的 `<form method="POST">`，趁受害者還登入著，偷偷從受害者的瀏覽器發請求到 `app.example.com/api/items/123` 刪資料。如果 cookie 與伺服器沒檢查請求來源，伺服器就會乖乖幫受害者執行。*（深入閱讀：[CSRF, CORS and SameSite](/blog/csrf-cors-and-samesite)。）*
+
+### 3. DDoS、暴力破解與 Origin Bypass（繞過邊緣層）——*網際網路 → Edge → Origin 資料流*
+攻擊者一是狂打昂貴的 endpoint（寄登入驗證信、搜尋、上傳）耗光 CPU 與寄信額度；二是找出源站伺服器的真實 IP 直接連線，整層繞過 CDN 的防火牆與限流，還能隨意偽造 `CF-Connecting-IP` 這類 header。*（深入閱讀：[Rate limiting](/blog/rate-limiting-and-abuse-control) 與 [The edge security layer](/blog/edge-security-layer)。）*
+
+### 4. IDOR 與 Broken Authorization（授權失效）——*Web (BFF) → API 資料流*
+**IDOR（Insecure Direct Object Reference，不安全物件直接參考）** 是 OWASP API 安全榜首。已登入的攻擊者（帳號 B）拿著自己完全合法的 token，把網址裡的資源 ID 換成帳號 A 的（例如 `GET /v1/brands/brand_from_A`）。如果 API 只驗了*你是誰*（authentication，驗證），卻忘了驗*這筆資料是不是你的*（authorization，授權），就會直接把帳號 A 的私密資料吐出來。*（深入閱讀：[Authentication vs authorization](/blog/authn-authz-and-idor)。）*
+
+### 5. SQL Injection（SQL 注入）與資料竄改——*API → DB & Object Storage 資料流*
+**SQL injection** 是把未經處理的使用者輸入直接字串拼接進 SQL 指令，而不是用參數化查詢，讓攻擊者改寫查詢語意、整張表倒出來或刪光。**資料竄改（Data tampering）** 範圍更廣：包含寫壞的程式或權限過大的資料庫帳號覆寫掉「不該被修改的歷史紀錄」，或是物件儲存裡的檔案被靜悄悄掉包。*（深入閱讀：[Database-level integrity](/blog/database-level-integrity)。）*
+
+### 6. 惡意檔案上傳與解壓縮炸彈——*API → Async Worker → Storage 資料流*
+開放使用者上傳檔案等於直接把未知二進位資料交給解析器。攻擊者可以把 HTML／JavaScript 改副檔名成 `logo.png`（MIME 偽造）、在 SVG 向量圖裡偷塞 `<script>` 觸發 Stored XSS，或是上傳一張壓縮後只有 50 KB、解開卻是 50,000 × 50,000 像素的 PNG「解壓縮炸彈」，瞬間把圖片處理 worker 吃到 OOM（記憶體耗盡）當機。*（深入閱讀：[Handling untrusted uploads](/blog/handling-untrusted-uploads)。）*
+
+### 7. SSRF 與偽造 Webhook——*API ↔ External Services 雙向資料流*
+- **SSRF（Server-Side Request Forgery，伺服器端請求偽造）** 打的是**對外**資料流：當後端幫使用者抓網址（做連結預覽或網站檢查）時，攻擊者故意填進內網位址，例如 `http://169.254.169.254/latest/meta-data/`（雲端主機的臨時 IAM 憑證介面）或 `http://127.0.0.1:6379`（內網 Redis），讓你的伺服器變成打進自家內網的跳板。*（深入閱讀：[Preventing SSRF](/blog/preventing-ssrf)。）*
+- **偽造 Webhook** 打的是**由外部打進來**的回呼：金流或寄信服務通知你時不會帶瀏覽器 session cookie，所以網路上任何猜到 `/webhooks/*` 網址的人都能直接 POST 假的「付款成功」或「信件退信」事件——除非你對原始 bytes 驗證密碼學簽章。*（深入閱讀：[Webhook security](/blog/webhook-security)。）*
+
 ## 最容易爆開的三條邊界
 
-抽象原則很好背，真正難的是在程式碼裡抓出那個錯誤假設。
+看懂地圖是第一步，真正難的是在程式碼裡抓出那個錯誤假設。
 
 ### 邊界 1：前端驗證是 UX，不是資安
 
@@ -51,7 +81,7 @@ Host: api.example.com
 CF-Connecting-IP: 198.51.100.42
 ```
 
-每次換一個偽造的 IP header，看起來就像全新的訪客，輕鬆繞過 IP rate limit。正確解法是從架構層把邊界 2 鎖死：用 outbound-only tunnel 關掉入站 HTTP port（或防火牆只放行 CDN 公布的 IP 範圍），並驗證由 edge 注入的 origin secret header（見 [The edge security layer](/blog/edge-security-layer)）。
+每次換一個偽造的 IP header，看起來就像全新的訪客，輕鬆繞過 IP rate limit。正確解法是從架構層把邊界 2 鎖死：用 outbound-only tunnel 關掉入站 HTTP port（或防火牆只放行 CDN 公布的 IP 範圍），並驗證由 edge 注入的 origin secret header。
 
 ### 邊界 3：只把授權檢查放在前端層
 
@@ -62,21 +92,14 @@ CF-Connecting-IP: 198.51.100.42
 
 把 API 當成驗證、授權與 rate limit 的最終權威。BFF 專心做瀏覽器專屬的防禦：把 token 鎖進 `HttpOnly` cookie、檢查 CSRF header，以及用嚴格的 CSP 輸出 HTML。
 
-## 團隊最常忘記的兩個方向
-
-大部分架構圖只畫「從左到右」的箭頭（使用者發進來的請求），但另外兩個方向的風險一樣大：
-
-- **後端自己當 client（邊界 5）：** 當某個 API 接收使用者輸入的網址去檢查網站、抓頭像或呼叫 webhook 目標時，目的地是攻擊者決定的。如果沒有 IP 驗證與 timeout 上限，你的後端就會變成打進內網的跳板（見 [When your backend is a client: preventing SSRF](/blog/preventing-ssrf)）。
-- **非同步與間接入口：** 金流或寄信服務打進來的 webhook、背景 worker 消費的 queue payload、以及影像處理 worker 解析的上傳檔案。它們通常沒有瀏覽器 session，權限卻往往比一般 HTTP request 還高——所以這些入口的邊界檢查一樣不能少。
-
 ## 發 PR 前的兩分鐘習慣：先沿著邊界畫一遍
 
 每次新增路由、外部串接或儲存路徑時，花兩分鐘問這四個問題：
 
-1. **這筆資料跨過了五條邊界中的哪幾條？** 如果多了一個新節點（例如第三方 webhook 或 CDN 快取），就順手補一條線。
-2. **呼叫端真正的身分與最壞的輸入是什麼？** 不要看你的 UI 送什麼；假設攻擊者是自己手刻 HTTP request、header、檔名與網址。
+1. **這筆資料跨過了架構圖上的哪個服務與邊界？** 如果多了一個新節點（例如第三方 webhook 或 CDN 快取），就順手補一條線。
+2. **那條邊界對應到上述七種威脅中的哪幾種？** 不要看你的 UI 送什麼；假設攻擊者是自己手刻 HTTP request、header、檔名與網址。
 3. **跨過邊界後，靠哪個硬性機制驗證？** 明確寫出名字：簽章驗證、Zod／JSON schema parse、`WHERE account_id = $2`、magic bytes 檢查、SHA-256 雜湊或 DB trigger。
 4. **如果這一層破了，下一層由誰接手？** 知道退路在哪裡，才能分辨這個 bug 只是小故障，還是會演變成整站外洩。
 
 > [!PRINCIPLE] 核心原則
-> 信任到邊界為止。每一個元件都要親自驗證收到的身分、格式與授權，不要假設上一站已經幫你檢查好了。
+> 信任到邊界為止。先把每個新功能放回系統設計圖上，看清楚每一站對應的威脅類別，再在邊界當下親自驗證身分、格式與授權，不要假設上一站已經幫你檢查好了。

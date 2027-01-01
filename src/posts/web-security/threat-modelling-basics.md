@@ -42,17 +42,17 @@ Suppose you are adding a feature where users paste any URL and your backend fetc
 
 **3. Threats found along the boundary:**
 
-- **Elevation of privilege / Information disclosure (SSRF):** attacker submits `http://169.254.169.254/latest/meta-data/` or a public URL that `302`-redirects to `http://127.0.0.1:6379`.
-- **Denial of service (slow/huge target):** attacker submits a URL that streams a 10 GB response or hangs for 5 minutes, starving the worker pool.
-- **Information disclosure (IDOR):** Account B requests `GET /v1/checks/<id_from_A>` to read private audit reports.
-- **Tampering / XSS:** fetched HTML contains `<script>` tags or an SVG thumbnail carries embedded JavaScript that gets rendered straight into the report UI.
+- **Elevation of privilege / Information disclosure (SSRF — Server-Side Request Forgery):** an attacker tricks the server into calling its own internal network by submitting `http://169.254.169.254/latest/meta-data/` (the cloud host's credential endpoint) or a public URL that `302`-redirects to `http://127.0.0.1:6379` (internal Redis).
+- **Denial of service (slow/huge target):** an attacker submits a URL that streams a 10 GB response or hangs for 5 minutes, starving the worker pool.
+- **Information disclosure (IDOR — Insecure Direct Object Reference):** Account B swaps the ID in `GET /v1/checks/<id_from_A>` using their own valid login token to read Account A's private audit reports.
+- **Tampering / XSS (Cross-Site Scripting):** fetched HTML contains `<script>` tags or an SVG thumbnail carries embedded JavaScript that runs in the viewer's browser if rendered straight into the report UI.
 
 **4. Decisions before writing code:**
 
-- Build a shared `publicFetch` helper that validates the resolved IP at connect time, re-checks every redirect hop manually, caps redirects (5), timeouts (8 s), and response bytes (2 MB) — *mitigate*.
-- Enforce IMDSv2 on cloud hosts and isolate internal services — *contain*.
+- Build a shared `publicFetch` helper that validates the resolved IP at connect time, re-checks every redirect hop manually, and caps redirects (5), timeouts (8 s), and response bytes (2 MB) — *mitigate*.
+- Enforce **IMDSv2** on cloud hosts (Instance Metadata Service v2, which requires a `PUT` session token before reading host credentials and blocks simple `GET` SSRF) and isolate internal services — *contain*.
 - Scope `check_reports` queries with `WHERE id = $1 AND account_id = $2`, returning `404` for foreign IDs — *mitigate*.
-- Render extracted text through React's escaping, sanitize or re-encode thumbnails to PNG, and enforce a Strict CSP — *mitigate + contain*.
+- Render extracted text through React's escaping, sanitize or re-encode thumbnails to PNG, and enforce a **Strict CSP** (a browser header that refuses to run scripts without a server-issued nonce or build-time hash) — *mitigate + contain*.
 - Log rejected SSRF attempts and alert on unusual `404`/rate-limit spikes — *detect*.
 
 That took five minutes on paper and eliminated four critical bugs before the first pull request existed.

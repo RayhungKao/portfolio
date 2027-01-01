@@ -22,17 +22,17 @@ The cleanest way to organize those layers across a whole web application is a **
 
 Prevention aims to eliminate whole classes of bugs before they ever reach production, when fixes cost minutes instead of an incident response:
 
-- **Structural design constraints:** make unsafe paths impossible or awkward by default. Keep session credentials inside `HttpOnly` cookies behind a BFF so browser JavaScript never touches raw tokens; attach PostgreSQL triggers that forbid `UPDATE`/`DELETE` on immutable tables; close all inbound HTTP ports on the origin host with an outbound-only tunnel.
-- **Automated CI gates:** enforce reproducible installs (`npm ci`), SHA-pinned GitHub Actions, secret scanning (`gitleaks`), static analysis (SAST), passive dynamic scanning (OWASP ZAP), and security end-to-end tests that prove tenant isolation (`404` on foreign IDs), CSRF refusal (`403`), and SSRF blocking on every pull request.
+- **Structural design constraints:** make unsafe paths impossible or awkward by default. Keep session credentials inside **`HttpOnly` cookies** (cookies hidden from browser JavaScript) behind a BFF so frontend code never touches raw tokens; attach PostgreSQL triggers that forbid `UPDATE`/`DELETE` on immutable tables; close all inbound HTTP ports on the origin host with an outbound-only tunnel.
+- **Automated CI gates:** enforce reproducible installs (`npm ci`), SHA-pinned GitHub Actions, secret scanning (`gitleaks`), **SAST** (Static Application Security Testing — scanning source code for dangerous sinks before it runs), passive **DAST** (Dynamic Application Security Testing such as OWASP ZAP — probing the live HTTP app for missing security headers and cookie flags), and security end-to-end tests that prove tenant isolation (`404` on foreign IDs), CSRF refusal (`403`), and SSRF blocking on every pull request.
 
 Stage 1 is your highest-leverage investment, yet it has an inherent blind spot: it only catches bugs that existed and were known *at build time*. It cannot stop a zero-day in an upstream library or a novel edge case in a brand-new route.
 
 ## Stage 2: Block in real time (Runtime)
 
-Once an attacker sends a malicious request to production, prevention has already run its course. Runtime controls must stop the request in milliseconds without waking a human:
+Once an attacker sends a malicious request to production, prevention has already run its course. Runtime controls must stop the request in milliseconds without waking a human — each tied to a specific service on the [system-design threat map](/blog/where-attacks-happen):
 
-- **At the edge:** Cloudflare managed WAF rules, DDoS absorption, IP rate limiting on `/auth/*`, and an edge-injected `x-origin-secret` header so direct-to-IP probes fail immediately.
-- **In the browser:** Strict CSP (`nonce` for SSR, `sha256` hash for SSG) blocking unauthorized scripts even if HTML injection slips through; `SameSite=Lax` cookies stopping cross-site mutations.
+- **At the edge:** Cloudflare managed **WAF** (Web Application Firewall) rules, DDoS absorption, IP rate limiting on `/auth/*`, and an edge-injected `x-origin-secret` header so direct-to-IP probes fail immediately.
+- **In the browser:** **Strict CSP** (Content Security Policy using a per-request `nonce` for SSR or a build-time `sha256` hash for SSG) blocking unauthorized scripts even if HTML injection slips through; `SameSite=Lax` cookies stopping cross-site mutations.
 - **At the API and worker:** strict schema validation (Zod), `Origin`/`Sec-Fetch-Site` checks, scoped SQL (`WHERE id = $1 AND account_id = $2`), cryptographic webhook signatures over raw bytes, magic-byte upload checks, and `publicFetch` IP validation at connect time.
 - **At the database and storage:** least-privilege application roles, immutability triggers, and SHA-256 verification on content-addressed objects.
 
@@ -42,9 +42,9 @@ Not every extra check counts as defence in depth. Running the same URL regex twi
 
 | Threat | Weak "double check" (same failure mode) | Orthogonal layers (independent failure modes) |
 | --- | --- | --- |
-| **XSS** | Escaping strings twice in template helpers | Output escaping (React) + Strict CSP (browser enforcement) + `HttpOnly` cookie (limits blast radius) |
-| **SSRF** | Regex blocking `"localhost"` in BFF and API | Resolved-IP check at socket connect + IMDSv2 on cloud host + private authenticated DB/Redis |
-| **IDOR** | Checking `session` in middleware and handler | AuthN token verify + `WHERE account_id = $2` in SQL + cross-account e2e test asserting `404` |
+| **XSS** (malicious JS in browser) | Escaping strings twice in template helpers | Output escaping (React) + Strict CSP (browser enforcement) + `HttpOnly` cookie (limits blast radius) |
+| **SSRF** (server tricked into internal call) | Regex blocking `"localhost"` in BFF and API | Resolved-IP check at socket connect + IMDSv2 (session-token metadata lock on cloud host) + private authenticated DB/Redis |
+| **IDOR** (reading another tenant's ID) | Checking `session` in middleware and handler | AuthN token verify + `WHERE account_id = $2` in SQL + cross-account e2e test asserting `404` |
 
 If one layer breaks because of a framework bug or a human mistake, the next layer runs in a completely different execution boundary (the browser, the kernel/cloud host, or PostgreSQL) and still holds.
 

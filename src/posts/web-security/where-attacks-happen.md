@@ -1,26 +1,26 @@
 ---
-title: "Where attacks happen: trust boundaries across browser, edge, server and storage"
+title: "Where attacks happen: trust boundaries and threat map across a web stack"
 date: 2026-12-31
-summary: How to map the five trust boundaries in a modern web stack, the concrete assumptions that break at each hop, and the verification proof required to cross safely.
+summary: Abstracting a modern web app into its core services and data flows, mapping every major attack class (XSS, CSRF, IDOR, SQLi, SSRF, malicious uploads, forged webhooks) to the exact hop it targets, and explaining what each threat actually does in plain language.
 series: web-security
 order: 101
 part: The map
 draft: false
 ---
 
-**What you'll learn:** what a trust boundary actually is, the five boundaries inside a modern web app, concrete failure examples of what happens when a boundary is crossed without verification, and why non-browser callers and outgoing requests create hidden boundaries most teams miss.
+**What you'll learn:** how to abstract any modern web application into six core services and five trust boundaries, **where** each major web attack strikes on that architecture map, **what** each threat (XSS, CSRF, Origin Bypass, IDOR, SQL injection, SSRF, malicious uploads, and forged webhooks) actually does in plain language, and the pre-PR habit that catches boundary bugs before they ship.
 
-Security bugs rarely start with broken cryptography. Nobody cracks AES-256 or SHA-256 to break into a normal web app. Most breaches happen because one component **trusted data that crossed a line from a less-trusted component** without checking whether that data was authentic, well-formed, or authorized.
+Security bugs rarely start with broken cryptography. Nobody cracks AES-256 or SHA-256 to break into a normal web app. Most breaches happen because one component **trusted data that crossed a line from a less-trusted component** without verifying whether that data was authentic, well-formed, or authorized.
 
-That line is a **trust boundary**.
+That line is a **trust boundary**. Before naming any defence tool or HTTP header, it helps to step back to system design and draw the whole architecture first.
 
-## Five hops, five boundaries
+## Start from system design: five hops, five boundaries
 
-Trace a typical request from a user's browser through a modern architecture — a CDN edge in front of a Next.js Backend-for-Frontend (BFF), a separate HTTP API, relational and object storage, and outgoing calls to third-party services:
+Abstract away framework names and almost every production web application looks like the same six-component data flow: a **Browser** talks through an **Edge / CDN** to a **Web app (BFF)**, which calls an **API** backed by **DB & Object Storage**, an **Async Worker** for heavy jobs, and **External services** (outbound URLs, email, billing, webhooks):
 
 ![Five trust boundaries in a modern web stack](diagram:security-trust-boundaries)
 
-Every arrow marks a place where the caller and the callee do not share the same identity, permissions, or visibility. The table below summarizes what crosses each boundary, the false assumption developers commonly make, and the proof required on the receiving side:
+Every dashed line marks a place where the caller and the callee do not share the same identity, permissions, or visibility:
 
 | Boundary | What crosses it | Common false assumption | Proof required at the boundary |
 | --- | --- | --- | --- |
@@ -30,9 +30,39 @@ Every arrow marks a place where the caller and the callee do not share the same 
 | 4. API → Storage | SQL queries, object keys, file bytes | "An immutable row or a stored file cannot change once written." | Parameterized queries, least-privilege DB roles, triggers, and SHA-256 verification |
 | 5. API → External services | Outgoing URL fetches, emails, webhooks, payment calls | "A user-supplied URL points to the public internet and responds quickly." | Resolved-IP check at connect time, manual redirect re-checks, timeouts, byte caps |
 
+## The threat map: which attack strikes which service
+
+If you place every major web vulnerability class onto that same system design, the security landscape stops feeling like a random list of acronyms. Each attack targets a **specific service or data-flow arrow**:
+
+![System design threat map: where major web attacks strike](diagram:security-threat-map)
+
+Before we dive into individual defences across this series, here is what each threat on the map actually means in plain language — **how it happens, what it breaks, and where it lives**.
+
+### 1. XSS (Cross-Site Scripting) — *Browser rendering flow*
+An attacker sneaks malicious JavaScript into a string your app displays (such as a profile name, comment, or URL parameter). When another user opens the page, their browser cannot tell your code from the attacker's string and executes it inside your site's origin. Once running, the script can read private screen data, steal tokens stored in `localStorage`, or call your API as the victim. *(Deep dive: [XSS from first principles](/blog/xss-from-first-principles) and [Strict CSP](/blog/strict-csp-vs-allowlists).)*
+
+### 2. CSRF (Cross-Site Request Forgery) — *Browser → Edge / BFF cookie flow*
+When a user is logged in with a session cookie, browsers attach that cookie automatically to requests sent to your domain. An attacker's page (`evil.example`) can secretly submit a hidden `<form method="POST">` to `app.example.com/api/items/123` from the victim's own browser. Unless cookies and the server check where the request originated, your server executes the action as the victim. *(Deep dive: [CSRF, CORS and SameSite](/blog/csrf-cors-and-samesite).)*
+
+### 3. DDoS, Brute-force & Origin Bypass — *Internet → Edge → Origin flow*
+Attackers either flood expensive endpoints (login emails, search, uploads) to exhaust CPU and budget, or discover your server's real IP address and connect directly — completely bypassing your CDN's firewall and rate limits, and forging headers like `CF-Connecting-IP`. *(Deep dive: [Rate limiting](/blog/rate-limiting-and-abuse-control) and [The edge security layer](/blog/edge-security-layer).)*
+
+### 4. IDOR & Broken Authorization — *Web (BFF) → API data flow*
+**IDOR (Insecure Direct Object Reference)** is OWASP's #1 API vulnerability. A logged-in attacker (Account B) simply changes the ID in a URL — for example `GET /v1/brands/brand_from_A` — using their own valid login token. Because the API checked *who they are* (authentication) but forgot to check *whether they own that specific record* (authorization), it returns Account A's private data. *(Deep dive: [Authentication vs authorization](/blog/authn-authz-and-idor).)*
+
+### 5. SQL Injection & Data Tampering — *API → DB & Object Storage flow*
+**SQL injection (SQLi)** happens when untrusted input is glued directly into a SQL string instead of passed as a bound parameter, letting an attacker alter the query to dump or wipe tables. **Data tampering** is broader: a buggy route handler or compromised service role overwriting immutable history rows or silently swapping files in object storage. *(Deep dive: [Database-level integrity](/blog/database-level-integrity).)*
+
+### 6. Malicious Uploads & Decompression Bombs — *API → Async Worker → Storage flow*
+Accepting user files crosses into binary parsing. An attacker can rename an HTML/JavaScript file to `logo.png` (MIME spoofing), embed `<script>` tags inside an SVG image (Stored XSS), or upload a tiny 50 KB compressed PNG that expands into 50,000 × 50,000 pixels and crashes your image worker with an out-of-memory (OOM) error. *(Deep dive: [Handling untrusted uploads](/blog/handling-untrusted-uploads).)*
+
+### 7. SSRF & Forged Webhooks — *API ↔ External Services flow*
+- **SSRF (Server-Side Request Forgery)** targets **outbound** requests: when your backend fetches a user-supplied URL (for link previews or site audits), the attacker supplies an internal address like `http://169.254.169.254/latest/meta-data/` (cloud host credentials) or `http://127.0.0.1:6379` (internal Redis), turning your server into a proxy into its own private network. *(Deep dive: [Preventing SSRF](/blog/preventing-ssrf).)*
+- **Forged webhooks** target **inbound** callbacks: because payment or email providers do not carry user session cookies, anyone on the internet who guesses your `/webhooks/*` URL can POST fake "payment succeeded" or "email bounced" events unless you verify cryptographic signatures on raw bytes. *(Deep dive: [Webhook security](/blog/webhook-security).)*
+
 ## Three boundaries where real bugs happen
 
-Seeing the rule in the abstract is easy; spotting the broken assumption in real code is harder.
+Seeing the map is step one; spotting the broken assumption in real code is step two.
 
 ### Boundary 1: client-side validation is UX, not security
 
@@ -57,7 +87,7 @@ Host: api.example.com
 CF-Connecting-IP: 198.51.100.42
 ```
 
-Every retry with a spoofed header looks like a brand-new visitor and slips past IP rate limiting. The fix is enforcing Boundary 2 structurally: close inbound HTTP ports with an outbound-only tunnel (or accept traffic only from the CDN's published IP ranges) and require a secret header injected by the edge (see [The edge security layer](/blog/edge-security-layer)).
+Every retry with a spoofed header looks like a brand-new visitor and slips past IP rate limiting. The fix is enforcing Boundary 2 structurally: close inbound HTTP ports with an outbound-only tunnel (or accept traffic only from the CDN's published IP ranges) and require a secret header injected by the edge.
 
 ### Boundary 3: putting authorization only in the frontend layer
 
@@ -68,21 +98,14 @@ In a Next.js + separate API stack, it is tempting to put session checks and redi
 
 Treat the API itself as the authoritative gate for authentication, authorization, and rate limiting. The BFF handles browser-specific jobs: keeping tokens inside `HttpOnly` cookies, checking CSRF headers, and rendering HTML with a strict CSP.
 
-## The two directions teams forget
-
-Most diagrams only draw arrows moving *left to right* (inbound user requests). Two other directions carry equal risk:
-
-- **Your backend acting as a client (Boundary 5):** when an endpoint accepts a URL to audit a site, fetch an avatar, or call a webhook target, the attacker picks the destination. Without IP validation and timeout caps, your backend becomes an internal proxy (see [When your backend is a client: preventing SSRF](/blog/preventing-ssrf)).
-- **Asynchronous and indirect entries:** webhooks from payment or email providers, scheduled background jobs reading queued payloads, and image workers decoding untrusted uploads. These run with *no* browser session and often higher privileges than a normal web request — so their boundary checks matter just as much as your HTTP routes.
-
 ## A pre-PR habit: trace the boundaries first
 
 Before opening or reviewing a pull request that adds a route, integration, or storage path, spend two minutes asking:
 
-1. **Which of the five boundaries does this data cross?** Draw a quick line if it adds a new hop (for example a third-party webhook or a CDN cache).
-2. **What is the caller's real identity and worst-case input?** Ignore what your UI sends; assume an attacker crafts the HTTP request, header, filename, or URL by hand.
+1. **Which service and boundary on the map does this data cross?** Draw a quick line if it adds a new hop (for example a third-party webhook or a CDN cache).
+2. **Which of the seven threat classes apply to that hop?** Ignore what your UI sends; assume an attacker crafts the HTTP request, header, filename, or URL by hand.
 3. **What hard proof verifies the data right after it crosses?** Name the exact mechanism: signature verification, Zod/JSON schema parse, `WHERE account_id = $2`, magic-byte check, SHA-256 digest, or DB trigger.
 4. **If this layer fails, what stops it next?** Knowing the fallback layer tells you whether a bug is an isolated annoyance or a full breach.
 
 > [!PRINCIPLE] Core principle
-> Trust stops at the boundary. Every component must verify the identity, shape, and authorization of what it receives — instead of assuming the previous hop already did.
+> Trust stops at the boundary. Map every new feature onto your system design first, identify which threat classes live on each hop, and verify identity, shape, and authorization right at the boundary instead of assuming the previous service already did.

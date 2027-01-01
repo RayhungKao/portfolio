@@ -36,17 +36,17 @@ title: "不流於形式的 threat modelling：資產、攻擊者與 blast radius
 
 **3. 沿邊界找到的威脅：**
 
-- **提權／外洩（SSRF）：** 攻擊者貼上 `http://169.254.169.254/latest/meta-data/`，或貼一個會 `302` 轉址到 `http://127.0.0.1:6379` 的公開網址。
+- **提權／外洩（SSRF，伺服器端請求偽造）：** 攻擊者故意填進內網位址，誘騙伺服器幫他打自家內網——例如 `http://169.254.169.254/latest/meta-data/`（雲端主機的憑證介面），或是一個會 `302` 轉址到 `http://127.0.0.1:6379`（內網 Redis）的公開網址。
 - **阻斷服務（慢速／超大回應）：** 攻擊者貼一個吐出 10 GB 資料或卡住 5 分鐘的網址，把 worker 連線池塞爆。
-- **外洩（IDOR）：** 帳號 B 呼叫 `GET /v1/checks/<A的id>`，偷看別人的檢查報告。
-- **竄改／XSS：** 抓回來的 HTML 藏著 `<script>`，或 SVG 縮圖夾帶惡意 JavaScript，如果直接畫進報告頁面就會執行。
+- **外洩（IDOR，不安全物件直接參考）：** 帳號 B 拿自己合法的登入 token，把網址裡的 ID 換成帳號 A 的（`GET /v1/checks/<A的id>`），偷看別人的檢查報告。
+- **竄改／XSS（跨站腳本攻擊）：** 抓回來的 HTML 藏著 `<script>`，或 SVG 縮圖夾帶惡意 JavaScript，如果直接畫進報告頁面就會在瀏覽者的分頁裡執行。
 
 **4. 寫 code 前先定下的決定：**
 
 - 抽一個共用的 `publicFetch` helper：連線當下驗證解析後的 IP、手動追轉址並每一跳重驗，限制最多 5 次轉址、8 秒 timeout、2 MB 回應上限——*mitigate*。
-- 雲端主機強制開啟 IMDSv2、隔離內網服務——*contain*。
+- 雲端主機強制開啟 **IMDSv2**（Instance Metadata Service v2，讀取主機憑證前必須先透過 `PUT` 取得 session token，直接擋掉單純的 `GET` 型 SSRF）、隔離內網服務——*contain*。
 - `check_reports` 查詢一律帶 `WHERE id = $1 AND account_id = $2`，別人的 ID 回 `404`——*mitigate*。
-- 抓回來的文字一律經過 React 跳脫（escaping），縮圖重新轉成 PNG，並套用 Strict CSP——*mitigate + contain*。
+- 抓回來的文字一律經過 React 跳脫（escaping），縮圖重新轉成 PNG，並套用 **Strict CSP**（要求瀏覽器只執行帶有伺服器隨機 nonce 或建置期雜湊值的腳本）——*mitigate + contain*。
 - 記錄被拒絕的 SSRF 請求，對異常 `404` 與 rate limit 尖峰設告警——*detect*。
 
 在紙上花五分鐘，就在第一個 PR 出現之前消滅了四個嚴重漏洞。
