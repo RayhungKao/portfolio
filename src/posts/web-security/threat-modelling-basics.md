@@ -1,39 +1,83 @@
 ---
 title: "Threat modelling without the bureaucracy: assets, attackers and blast radius"
 date: 2026-12-31
-summary: A lightweight four-step threat model you can run in fifteen minutes before shipping a feature.
+summary: A lightweight four-step threat model you can run in fifteen minutes before shipping a feature — with a concrete worked example and a clear way to rank risks by blast radius.
 series: web-security
 order: 102
 part: The map
 draft: false
 ---
 
-**What you'll learn:** the four questions that replace heavy security spreadsheets, how to think in terms of assets and blast radius, and how to separate launch blockers from hardening you can defer safely.
+**What you'll learn:** the four questions that replace heavy security spreadsheets, how to spot threats systematically using plain-English STRIDE, a worked threat model for a real URL-checker feature, and how to separate launch blockers from risks you can defer honestly.
 
-Teams often skip threat modelling because they picture week-long workshops and rigid matrices. For a small product or a new feature, a fifteen-minute pass with four plain questions catches most high-impact design mistakes before a line of code is written.
+Teams often skip threat modelling because they picture week-long workshops, compliance binders, and rigid scoring matrices. For a small product or a new feature, a fifteen-minute pass with four plain questions catches most high-impact design flaws **before a single line of code is written** — when changing the architecture is still cheap.
 
 ## The four questions
 
 1. **What are we building?** Sketch the data flow on a whiteboard or in markdown: actors, endpoints, queues, storage, and external services (see [Where attacks happen](/blog/where-attacks-happen)).
-2. **What is worth protecting?** List the concrete assets — session tokens, user emails, private files, immutable history, cloud credentials, billing state, compute budget (CPU/RAM/egress).
-3. **What can go wrong?** Walk each trust boundary and ask how someone could abuse it: spoof an identity, tamper with data, read someone else's record, exhaust resources, or trick the server into calling an internal address.
-4. **What do we do about it?** For each risk, pick one of four honest decisions: *mitigate* (fix the design), *contain* (limit the blast radius), *detect* (alert when it happens), or *accept* (write down why it is deferred and when to revisit).
+2. **What is worth protecting?** List concrete assets — session tokens, user emails, private files, immutable history, cloud credentials, billing state, sender reputation, and compute budget (CPU, RAM, egress).
+3. **What can go wrong?** Walk each trust boundary and ask how someone could abuse it.
+4. **What do we do about it?** For every risk, pick one honest decision: *mitigate* (fix the design), *contain* (limit the blast radius), *detect* (alert when it happens), or *accept* (write down why it is deferred and what triggers revisiting it).
 
-## Think in blast radius
+## Six questions to find what can go wrong (plain-English STRIDE)
 
-Not every bug has the same cost. A useful shortcut is ranking risks by **blast radius** — if this single flaw is exploited, how much breaks?
+Instead of guessing randomly at each arrow in your diagram, run the classic six-letter **STRIDE** checklist in plain developer language:
+
+| Letter | Threat | Plain question to ask at each boundary | Concrete web example |
+| --- | --- | --- | --- |
+| **S** | Spoofing | Can someone pretend to be someone else? | Forged webhook call, spoofed `CF-Connecting-IP`, stolen session cookie |
+| **T** | Tampering | Can someone alter data in flight or at rest? | Modifying an immutable version row, editing another user's draft, swapping a stored file |
+| **R** | Repudiation | Could someone act without leaving proof? | Deleting an account or rotating a key with no audit log record |
+| **I** | Information disclosure | Can someone read what they should not see? | IDOR (`GET /items/:id` without `account_id`), leaking secrets in logs, stack traces |
+| **D** | Denial of service | Can one caller exhaust CPU, RAM, or budget? | Image decompression bomb, unthrottled sign-in emails, infinite redirect loop |
+| **E** | Elevation of privilege | Can a caller gain higher access than intended? | Running the app as DB superuser, SSRF stealing host IAM credentials, trusting `isAdmin: true` from JSON |
+
+## Worked example: threat modelling a URL-checker feature
+
+Suppose you are adding a feature where users paste any URL and your backend fetches it to check its favicons, Open Graph image, and metadata.
+
+**1. Data flow:** `Browser → Web BFF (/api/checks) → API (/v1/checks) → External website (user-supplied URL) → PostgreSQL + Object Storage (thumbnails)`.
+
+**2. Assets at risk:** host cloud credentials, internal Docker services (PostgreSQL, Redis), API worker memory/CPU, database storage, and other users' saved check history.
+
+**3. Threats found along the boundary:**
+
+- **Elevation of privilege / Information disclosure (SSRF):** attacker submits `http://169.254.169.254/latest/meta-data/` or a public URL that `302`-redirects to `http://127.0.0.1:6379`.
+- **Denial of service (slow/huge target):** attacker submits a URL that streams a 10 GB response or hangs for 5 minutes, starving the worker pool.
+- **Information disclosure (IDOR):** Account B requests `GET /v1/checks/<id_from_A>` to read private audit reports.
+- **Tampering / XSS:** fetched HTML contains `<script>` tags or an SVG thumbnail carries embedded JavaScript that gets rendered straight into the report UI.
+
+**4. Decisions before writing code:**
+
+- Build a shared `publicFetch` helper that validates the resolved IP at connect time, re-checks every redirect hop manually, caps redirects (5), timeouts (8 s), and response bytes (2 MB) — *mitigate*.
+- Enforce IMDSv2 on cloud hosts and isolate internal services — *contain*.
+- Scope `check_reports` queries with `WHERE id = $1 AND account_id = $2`, returning `404` for foreign IDs — *mitigate*.
+- Render extracted text through React's escaping, sanitize or re-encode thumbnails to PNG, and enforce a Strict CSP — *mitigate + contain*.
+- Log rejected SSRF attempts and alert on unusual `404`/rate-limit spikes — *detect*.
+
+That took five minutes on paper and eliminated four critical bugs before the first pull request existed.
+
+## Think in blast radius, not abstract scores
+
+Not every flaw deserves the same urgency. Instead of arguing whether something is a "6.4" or a "7.1," rank risks by **blast radius** — if this single flaw is exploited right now, how much breaks?
 
 | Flaw | Blast radius | Priority |
 | --- | --- | --- |
 | Exposed database password or cloud IAM key | Entire product, all users, all history | Fix immediately before launch |
-| Missing account filter on `GET /items/:id` (IDOR) | Every tenant's private data | Fix immediately before launch |
-| SSRF reaching cloud metadata endpoint | Cloud credentials stolen from the host | Fix immediately before launch |
-| Missing CSP header on a static marketing page with no user input | Low immediate risk, weaker defence in depth | Harden before wide launch |
+| Missing `account_id` filter on `GET /items/:id` (IDOR) | Every tenant's private data | Fix immediately before launch |
+| SSRF reaching cloud metadata endpoint | Host cloud credentials stolen | Fix immediately before launch |
+| Missing CSP header on a static page with no user input | Low immediate risk, weaker defence in depth | Harden before wide launch |
 | Occasional noisy crawler hitting a cached public page | Minor bandwidth | Monitor and rate-limit if needed |
 
-## Document what you defer
+## Document what you knowingly defer
 
-Writing down deferred items is not an excuse to ignore security; it is how you keep priorities honest. When a small team decides to launch with a single server or defer a WAF custom rule, recording the accepted risk and its trigger for revisiting ("revisit when paying customers sign up") prevents forgotten gaps from becoming permanent blind spots.
+Writing down deferred items is not an excuse to ignore security; it is how you keep priorities honest as a solo developer or small team. Every accepted risk entry needs **three fields**:
+
+1. **What is deferred** (for example: "single-host deployment with no multi-AZ failover" or "deferring automated CSP violation collection").
+2. **Why it is acceptable today** (for example: "free v1 launch, daily encrypted off-host backups tested").
+3. **The concrete trigger to revisit** (for example: "first paying customer signs up, or traffic exceeds 500 concurrent users").
+
+Without a trigger, "we'll do it later" silently turns into "never."
 
 > [!PRINCIPLE] Core principle
-> Good threat modelling is short, concrete, and tied to a diagram. Focus first on flaws with the largest blast radius, and record every risk you knowingly defer.
+> Good threat modelling is short, concrete, and tied to a diagram. Walk every boundary with STRIDE, fix the flaws with the largest blast radius first, and attach a revisit trigger to every risk you defer.
