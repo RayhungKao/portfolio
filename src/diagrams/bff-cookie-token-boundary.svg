@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 144" role="img"><title>BFF isolating browser JavaScript from API bearer tokens</title><desc>The browser sends an HttpOnly cookie to the Next.js BFF at /api/*. The BFF reads the cookie on the server, attaches an Authorization Bearer token, and forwards the request to the API at /v1/*.</desc><defs><marker id="arrow-bff-cookie-token-boundary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-gray"><rect x="24" y="38" width="144" height="62" rx="8" stroke-width="0.5"/><text class="th" x="96" y="60" text-anchor="middle" dominant-baseline="central">Browser</text><text class="ts" x="96" y="80" text-anchor="middle" dominant-baseline="central">JS cannot read token</text></g>
+<g class="c-purple"><rect x="268" y="38" width="164" height="62" rx="8" stroke-width="0.5"/><text class="th" x="350" y="60" text-anchor="middle" dominant-baseline="central">Next.js BFF</text><text class="ts" x="350" y="80" text-anchor="middle" dominant-baseline="central">/api/* route handlers</text></g>
+<g class="c-purple"><rect x="524" y="38" width="132" height="62" rx="8" stroke-width="0.5"/><text class="th" x="590" y="60" text-anchor="middle" dominant-baseline="central">API</text><text class="ts" x="590" y="80" text-anchor="middle" dominant-baseline="central">/v1/* private net</text></g>
+<line x1="170" y1="69" x2="264" y2="69" class="arr" marker-end="url(#arrow-bff-cookie-token-boundary)"/>
+<text class="ts" x="217" y="54" text-anchor="middle">HttpOnly cookie</text>
+<line x1="434" y1="69" x2="520" y2="69" class="arr" marker-end="url(#arrow-bff-cookie-token-boundary)"/>
+<text class="ts" x="477" y="54" text-anchor="middle">Bearer token</text>
+<text class="ts" x="24" y="126">Boundary: raw API credentials never cross into browser JavaScript.</text>
+</svg>

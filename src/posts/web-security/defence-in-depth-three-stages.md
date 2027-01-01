@@ -14,21 +14,7 @@ Every control fails eventually. A developer forgets to escape a string. A depend
 
 The cleanest way to organize those layers across a whole web application is a **three-stage loop**:
 
-```text
-  [1] Prevent (Shift Left)
-          │   threat model, strict types, least privilege,
-          │   SAST, secret scanning, security e2e tests in CI
-          ▼
-  [2] Block in real time (Runtime)
-          │   WAF, rate limits, origin secrets, strict CSP,
-          │   signature verification, DB triggers
-          ▼
-  [3] Detect and respond (Feedback loop)
-          │   structured logs, metrics alerts, CSP reports,
-          │   backups, key rotation, postmortem
-          │
-          └──── every real attack becomes a new rule & CI test ────┘
-```
+![Three-stage defence-in-depth loop: prevent, block in real time, and detect and respond](diagram:security-three-stage-loop)
 
 ## Stage 1: Prevent before code ships
 

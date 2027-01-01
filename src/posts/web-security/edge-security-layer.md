@@ -21,12 +21,7 @@ Two ways to prevent bypass:
 1. **Firewall allowlist:** accept ports 80 and 443 only from Cloudflare's published IP ranges.
 2. **Outbound-only tunnel (`cloudflared` or AWS VPC Link):** your server opens an outbound encrypted connection to Cloudflare's edge and closes **all inbound HTTP/HTTPS ports** completely (keeping only SSH or a zero-trust bastion for operations).
 
-```text
-Internet  ──▶  Cloudflare Edge (TLS + WAF + Rate limit + Transform Rule)
-                     │
-                     ▼  (outbound-only encrypted tunnel; 0 inbound HTTP ports)
-               Origin (kamal-proxy / web / api)
-```
+![Zero-inbound origin behind Cloudflare Edge and outbound-only encrypted tunnel](diagram:edge-zero-inbound-tunnel)
 
 ## Origin secret verification
 

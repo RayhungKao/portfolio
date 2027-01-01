@@ -12,15 +12,7 @@ draft: false
 
 Individual security features look neat in isolation, yet real attackers chain gaps across layers. Here is our complete reference stack:
 
-```text
-Browser ──▶ Cloudflare Edge (WAF, TLS, Rate limit, x-origin-secret)
-         ──▶ Outbound Tunnel (0 inbound HTTP ports)
-         ──▶ Web app / BFF (Next.js SSG+Hash CSP / SSR+Nonce CSP, HttpOnly cookie)
-         ──▶ API (Fastify: AuthN/AuthZ, Zod, publicFetch, signatures, Idempotency-Key)
-         ──▶ Worker (sharp, SVG sanitizer, write-once builds)
-         ──▶ PostgreSQL 17 (least-privilege role, immutability triggers) + Object Storage (SHA-256)
-         ──▶ Observability (Grafana / Loki alerts, CSP reports, CloudTrail, backups)
-```
+![End-to-end defence-in-depth reference stack across browser, edge, tunnel, BFF, API, worker, storage, and observability](diagram:end-to-end-defence-stack)
 
 Below we trace **five real attacks** through all three stages: **Prevent**, **Block in real time**, and **Detect and respond**.
 

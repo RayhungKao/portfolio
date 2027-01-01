@@ -37,9 +37,7 @@ Set-Cookie: session=<opaque-token>; HttpOnly; Secure; SameSite=Lax; Path=/
 
 When your frontend is a separate SPA calling `api.example.com` directly from the browser, JavaScript usually needs to hold a bearer token. With a **Backend-for-Frontend (BFF)** — such as Next.js App Router route handlers sitting in front of an independent API:
 
-```text
-Browser  ──(HttpOnly cookie)──▶  Next.js BFF (/api/*)  ──(Bearer token)──▶  API (/v1/*)
-```
+![BFF keeping API bearer tokens out of browser JavaScript via HttpOnly cookies](diagram:bff-cookie-token-boundary)
 
 - The browser **never sees** the raw API token.
 - The BFF reads the `HttpOnly` cookie on the server, attaches `Authorization: Bearer ...`, and forwards the request over a private network to the API.

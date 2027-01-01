@@ -16,13 +16,7 @@ Security bugs rarely come from broken cryptography. Most come from one component
 
 Trace a typical request from a user's browser to your database:
 
-```text
-Browser  ──(1)──▶  Edge / CDN  ──(2)──▶  Web app (BFF)  ──(3)──▶  API  ──(4)──▶  DB / Object storage
-                                                                  │
-                                                                 (5)
-                                                                  ▼
-                                                          External services
-```
+![Five trust boundaries across browser, edge, BFF, API, storage, and external services](diagram:security-trust-boundaries)
 
 Every arrow is a **trust boundary** — a line where the caller and the callee do not share the same identity, privileges, or ability to inspect each other.
 
