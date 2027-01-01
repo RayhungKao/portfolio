@@ -28,7 +28,7 @@ Instead of guessing randomly at each arrow in your diagram, run the classic six-
 | **S** | Spoofing | Can someone pretend to be someone else? | Forged webhook call, spoofed `CF-Connecting-IP`, stolen session cookie |
 | **T** | Tampering | Can someone alter data in flight or at rest? | Modifying an immutable version row, editing another user's draft, swapping a stored file |
 | **R** | Repudiation | Could someone act without leaving proof? | Deleting an account or rotating a key with no audit log record |
-| **I** | Information disclosure | Can someone read what they should not see? | IDOR (`GET /items/:id` without `account_id`), leaking secrets in logs, stack traces |
+| **I** | Information disclosure | Can someone read what they should not see? | IDOR (`GET /projects/:id` without `tenant_id`), leaking secrets in logs, stack traces |
 | **D** | Denial of service | Can one caller exhaust CPU, RAM, or budget? | Image decompression bomb, unthrottled sign-in emails, infinite redirect loop |
 | **E** | Elevation of privilege | Can a caller gain higher access than intended? | Running the app as DB superuser, SSRF stealing host IAM credentials, trusting `isAdmin: true` from JSON |
 
@@ -36,23 +36,23 @@ Instead of guessing randomly at each arrow in your diagram, run the classic six-
 
 Suppose you are adding a feature where users paste any URL and your backend fetches it to check its favicons, Open Graph image, and metadata.
 
-**1. Data flow:** `Browser → Web BFF (/api/checks) → API (/v1/checks) → External website (user-supplied URL) → PostgreSQL + Object Storage (thumbnails)`.
+**1. Data flow:** `Browser → Web BFF (/api/checks) → Core API (/v1/checks) → External website (user-supplied URL) → Primary DB + Object Storage (thumbnails)`.
 
-**2. Assets at risk:** host cloud credentials, internal Docker services (PostgreSQL, Redis), API worker memory/CPU, database storage, and other users' saved check history.
+**2. Assets at risk:** host cloud credentials, internal private-network services (DB, cache), API worker memory/CPU, database storage, and other tenants' saved check history.
 
 **3. Threats found along the boundary:**
 
-- **Elevation of privilege / Information disclosure (SSRF — Server-Side Request Forgery):** an attacker tricks the server into calling its own internal network by submitting `http://169.254.169.254/latest/meta-data/` (the cloud host's credential endpoint) or a public URL that `302`-redirects to `http://127.0.0.1:6379` (internal Redis).
-- **Denial of service (slow/huge target):** an attacker submits a URL that streams a 10 GB response or hangs for 5 minutes, starving the worker pool.
-- **Information disclosure (IDOR — Insecure Direct Object Reference):** Account B swaps the ID in `GET /v1/checks/<id_from_A>` using their own valid login token to read Account A's private audit reports.
+- **Elevation of privilege / Information disclosure (SSRF — Server-Side Request Forgery):** an attacker tricks the server into calling its own internal network by submitting `http://169.254.169.254/latest/meta-data/` (the cloud host's credential endpoint) or a public URL that `302`-redirects to `http://127.0.0.1:6379` (internal cache).
+- **Denial of service (slow/huge target & traffic burst):** an attacker submits a URL that streams a 10 GB response or hangs for 5 minutes, starving the worker pool and cascading into an outage for other tenants.
+- **Information disclosure (IDOR — Insecure Direct Object Reference):** Tenant B swaps the ID in `GET /v1/checks/<id_from_A>` using their own valid login token to read Tenant A's private audit reports.
 - **Tampering / XSS (Cross-Site Scripting):** fetched HTML contains `<script>` tags or an SVG thumbnail carries embedded JavaScript that runs in the viewer's browser if rendered straight into the report UI.
 
 **4. Decisions before writing code:**
 
 - Build a shared `publicFetch` helper that validates the resolved IP at connect time, re-checks every redirect hop manually, and caps redirects (5), timeouts (8 s), and response bytes (2 MB) — *mitigate*.
-- Enforce **IMDSv2** on cloud hosts (Instance Metadata Service v2, which requires a `PUT` session token before reading host credentials and blocks simple `GET` SSRF) and isolate internal services — *contain*.
-- Scope `check_reports` queries with `WHERE id = $1 AND account_id = $2`, returning `404` for foreign IDs — *mitigate*.
-- Render extracted text through React's escaping, sanitize or re-encode thumbnails to PNG, and enforce a **Strict CSP** (a browser header that refuses to run scripts without a server-issued nonce or build-time hash) — *mitigate + contain*.
+- Enforce **IMDSv2** on cloud hosts (Instance Metadata Service v2, which requires a `PUT` session token before reading host credentials and blocks simple `GET` SSRF), isolate internal services, and offload heavy fetches to a bounded queue with circuit breakers so slow targets cannot exhaust API threads — *contain*.
+- Scope `check_reports` queries with `WHERE id = $1 AND tenant_id = $2`, returning `404` for foreign IDs — *mitigate*.
+- Render extracted text through framework escaping, sanitize or re-encode thumbnails to PNG, and enforce a **Strict CSP** (a browser header that refuses to run scripts without a server-issued nonce or build-time hash) — *mitigate + contain*.
 - Log rejected SSRF attempts and alert on unusual `404`/rate-limit spikes — *detect*.
 
 That took five minutes on paper and eliminated four critical bugs before the first pull request existed.
@@ -64,7 +64,7 @@ Not every flaw deserves the same urgency. Instead of arguing whether something i
 | Flaw | Blast radius | Priority |
 | --- | --- | --- |
 | Exposed database password or cloud IAM key | Entire product, all users, all history | Fix immediately before launch |
-| Missing `account_id` filter on `GET /items/:id` (IDOR) | Every tenant's private data | Fix immediately before launch |
+| Missing `tenant_id` filter on `GET /projects/:id` (IDOR) | Every tenant's private data | Fix immediately before launch |
 | SSRF reaching cloud metadata endpoint | Host cloud credentials stolen | Fix immediately before launch |
 | Missing CSP header on a static page with no user input | Low immediate risk, weaker defence in depth | Harden before wide launch |
 | Occasional noisy crawler hitting a cached public page | Minor bandwidth | Monitor and rate-limit if needed |

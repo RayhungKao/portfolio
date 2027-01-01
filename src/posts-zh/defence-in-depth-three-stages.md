@@ -27,7 +27,7 @@ title: "縱深防禦（Defence in depth）：預防、即時攔截與偵測回�
 
 - **在 edge：** Cloudflare 受管 **WAF**（Web Application Firewall，網站應用防火牆）規則、DDoS 吸收、針對 `/auth/*` 的 IP rate limit，以及由 edge 注入的 `x-origin-secret` header，讓繞過 CDN 直打源站 IP 的探測立刻失敗。
 - **在瀏覽器：** **Strict CSP**（Content Security Policy，SSR 搭配每次請求隨機 `nonce`、SSG 搭配建置期 `sha256` hash），就算 HTML 真的被注入惡意標籤，瀏覽器也會拒絕執行；`SameSite=Lax` cookie 擋掉跨站狀態修改。
-- **在 API 與 worker：** 嚴格 schema 驗證（Zod）、`Origin`/`Sec-Fetch-Site` 檢查、綁定租戶的 SQL（`WHERE id = $1 AND account_id = $2`）、針對原始 bytes 驗證 webhook 簽章、上傳檔案的 magic bytes 檢查，以及連線當下驗證解析後 IP 的 `publicFetch`。
+- **在 API 與 worker：** 嚴格 schema 驗證（Zod）、`Origin`/`Sec-Fetch-Site` 檢查、綁定租戶的 SQL（`WHERE id = $1 AND tenant_id = $2`）、針對原始 bytes 驗證 webhook 簽章、上傳檔案的 magic bytes 檢查、連線當下驗證解析後 IP 的 `publicFetch`，以及 timeout 與 circuit breaker 防止爆量流量或慢相依拖垮整站。
 - **在資料庫與物件儲存：** 最小權限的應用程式 DB role、不可變 trigger，以及讀取內容定址（content-addressed）物件時的 SHA-256 完整性驗證。
 
 ### 正交防禦層 vs 重複檢查
@@ -37,8 +37,8 @@ title: "縱深防禦（Defence in depth）：預防、即時攔截與偵測回�
 | 威脅 | 脆弱的「雙重檢查」（相同失效模式） | 正交防禦層（獨立失效模式） |
 | --- | --- | --- |
 | **XSS**（瀏覽器執行惡意 JS） | 在 template helper 裡對字串跳脫兩次 | 輸出跳脫（React）＋ Strict CSP（瀏覽器強制執行）＋ `HttpOnly` cookie（縮小爆炸半徑） |
-| **SSRF**（誘騙伺服器打內網） | 在 BFF 和 API 各寫一次擋 `"localhost"` 的 regex | Socket 連線當下驗解析後 IP ＋ 雲端主機開 IMDSv2（需先 PUT 取 token 才讀得到憑證）＋ 內網 DB／Redis 設密碼隔離 |
-| **IDOR**（換 ID 偷讀別人資料） | 在 middleware 和 handler 各檢查一次 `session` | AuthN token 驗證 ＋ SQL 強制帶 `WHERE account_id = $2` ＋ 跨帳號回 `404` 的 e2e 測試 |
+| **SSRF**（誘騙伺服器打內網） | 在 BFF 和 API 各寫一次擋 `"localhost"` 的 regex | Socket 連線當下驗解析後 IP ＋ 雲端主機開 IMDSv2（需先 PUT 取 token 才讀得到憑證）＋ 內網 DB／快取設密碼隔離 |
+| **IDOR**（換 ID 偷讀別人資料） | 在 middleware 和 handler 各檢查一次 `session` | AuthN token 驗證 ＋ SQL 強制帶 `WHERE tenant_id = $2` ＋ 跨租戶回 `404` 的 e2e 測試 |
 
 就算其中一層因為框架 bug 或人為疏忽破掉，下一層跑在完全不同的執行邊界（瀏覽器、作業系統／雲端主機，或 PostgreSQL）上，依然能撐住。
 
@@ -46,7 +46,7 @@ title: "縱深防禦（Defence in depth）：預防、即時攔截與偵測回�
 
 默默把攻擊擋掉只算做完一半。你還必須知道*有人試圖攻擊*、*是哪一層擋下來的*，以及萬一某一層真的撐不住時*怎麼復原*：
 
-- **應用程式可觀測性：** 透過結構化 log 與指標告警（例如 Grafana 搭配 Prometheus 與 Loki），監控 `401`/`403`/`404`/`429` 異常尖峰、`origin_refused`、無效 webhook 簽章，或 SHA-256 完整性不符（`asset_corrupt`）。
+- **應用程式可觀測性：** 透過結構化 log 與指標告警（例如 Grafana 搭配 Prometheus 與 Loki），監控 `401`/`403`/`404`/`429` 異常尖峰、邊界拒絕（origin secret 或 webhook 簽章失敗），以及 SHA-256 完整性不符。
 - **瀏覽器與雲端遙測：** 開啟 CSP 違規回報（`report-to`），避免瀏覽器端擋下的 XSS 嘗試對後端完全隱形；同時保留雲端 audit log（AWS CloudTrail、Cloudflare Security Events）。
 - **復原與回饋迴圈：** 定期對加密異地備份做非破壞性還原演練、寫好密鑰輪換 runbook，並在每次事件後做不追究個人的 postmortem，把真實攻擊轉成**兩個永久產出**：一條新的第二階段 runtime 規則，與一個放進第一階段 CI 的回歸測試。
 

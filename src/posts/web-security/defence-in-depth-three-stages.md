@@ -33,7 +33,7 @@ Once an attacker sends a malicious request to production, prevention has already
 
 - **At the edge:** Cloudflare managed **WAF** (Web Application Firewall) rules, DDoS absorption, IP rate limiting on `/auth/*`, and an edge-injected `x-origin-secret` header so direct-to-IP probes fail immediately.
 - **In the browser:** **Strict CSP** (Content Security Policy using a per-request `nonce` for SSR or a build-time `sha256` hash for SSG) blocking unauthorized scripts even if HTML injection slips through; `SameSite=Lax` cookies stopping cross-site mutations.
-- **At the API and worker:** strict schema validation (Zod), `Origin`/`Sec-Fetch-Site` checks, scoped SQL (`WHERE id = $1 AND account_id = $2`), cryptographic webhook signatures over raw bytes, magic-byte upload checks, and `publicFetch` IP validation at connect time.
+- **At the API and worker:** strict schema validation (Zod), `Origin`/`Sec-Fetch-Site` checks, scoped SQL (`WHERE id = $1 AND tenant_id = $2`), cryptographic webhook signatures over raw bytes, magic-byte upload checks, `publicFetch` IP validation at connect time, and timeouts/circuit breakers so traffic bursts or slow dependencies cannot cascade.
 - **At the database and storage:** least-privilege application roles, immutability triggers, and SHA-256 verification on content-addressed objects.
 
 ### Orthogonal layers vs redundant checks
@@ -43,8 +43,8 @@ Not every extra check counts as defence in depth. Running the same URL regex twi
 | Threat | Weak "double check" (same failure mode) | Orthogonal layers (independent failure modes) |
 | --- | --- | --- |
 | **XSS** (malicious JS in browser) | Escaping strings twice in template helpers | Output escaping (React) + Strict CSP (browser enforcement) + `HttpOnly` cookie (limits blast radius) |
-| **SSRF** (server tricked into internal call) | Regex blocking `"localhost"` in BFF and API | Resolved-IP check at socket connect + IMDSv2 (session-token metadata lock on cloud host) + private authenticated DB/Redis |
-| **IDOR** (reading another tenant's ID) | Checking `session` in middleware and handler | AuthN token verify + `WHERE account_id = $2` in SQL + cross-account e2e test asserting `404` |
+| **SSRF** (server tricked into internal call) | Regex blocking `"localhost"` in BFF and API | Resolved-IP check at socket connect + IMDSv2 (session-token metadata lock on cloud host) + private authenticated DB/cache |
+| **IDOR** (reading another tenant's ID) | Checking `session` in middleware and handler | AuthN token verify + `WHERE tenant_id = $2` in SQL + cross-tenant e2e test asserting `404` |
 
 If one layer breaks because of a framework bug or a human mistake, the next layer runs in a completely different execution boundary (the browser, the kernel/cloud host, or PostgreSQL) and still holds.
 
@@ -52,7 +52,7 @@ If one layer breaks because of a framework bug or a human mistake, the next laye
 
 Blocking an attack silently is only half the job. You still need to know *that* someone probed your system, *which* layer caught it, and *how* to recover if a layer ever gives way:
 
-- **Application observability:** structured logs and metrics alerts (such as Prometheus and Loki in Grafana) watching spikes in `401`/`403`/`404`/`429`, `origin_refused`, invalid webhook signatures, or SHA-256 integrity mismatches (`asset_corrupt`).
+- **Application observability:** structured logs and metrics alerts (such as Prometheus and Loki in Grafana) watching spikes in `401`/`403`/`404`/`429`, boundary rejections (origin-secret or invalid webhook signature failures), and SHA-256 integrity mismatches.
 - **Browser and cloud telemetry:** CSP violation reports (`report-to`) so blocked client-side XSS attempts do not stay invisible to the backend, plus cloud audit logs (AWS CloudTrail, Cloudflare Security Events).
 - **Recovery and feedback:** scheduled non-destructive restore drills on encrypted off-host backups, documented secret rotation, and a blameless postmortem that converts every real incident into **two permanent artifacts**: a new Stage 2 runtime rule and a new Stage 1 regression test in CI.
 

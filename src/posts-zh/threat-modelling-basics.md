@@ -22,7 +22,7 @@ title: "不流於形式的 threat modelling：資產、攻擊者與 blast radius
 | **S** | Spoofing（偽冒） | 有人可以假裝成別人嗎？ | 偽造 webhook、假造 `CF-Connecting-IP`、竊取 session cookie |
 | **T** | Tampering（竄改） | 資料在傳輸或儲存時會被偷改嗎？ | 改寫不可變版本列、偷改別人草稿、掉包物件儲存裡的檔案 |
 | **R** | Repudiation（否認） | 有人做了操作卻沒留下證據嗎？ | 刪帳號或輪換金鑰卻沒有任何 audit log 紀錄 |
-| **I** | Information disclosure（外洩） | 有人能讀到不該看的東西嗎？ | IDOR（`GET /items/:id` 漏帶 `account_id`）、log 印出密鑰、外露 stack trace |
+| **I** | Information disclosure（外洩） | 有人能讀到不該看的東西嗎？ | IDOR（`GET /projects/:id` 漏帶 `tenant_id`）、log 印出密鑰、外露 stack trace |
 | **D** | Denial of service（阻斷服務） | 單一呼叫端能打爆 CPU、RAM 或帳單嗎？ | 圖片解壓縮炸彈、沒有限流的登入驗證信、無窮轉址迴圈 |
 | **E** | Elevation of privilege（提權） | 呼叫端能拿到超出預期的權限嗎？ | 用 DB superuser 跑 API、SSRF 偷到主機 IAM 憑證、相信前端 JSON 傳來的 `isAdmin: true` |
 
@@ -30,23 +30,23 @@ title: "不流於形式的 threat modelling：資產、攻擊者與 blast radius
 
 假設你要新增一個功能：使用者貼上任何網址，後端主動去抓這個網站的 favicon、Open Graph 圖片與 metadata。
 
-**1. 資料流：** `Browser → Web BFF (/api/checks) → API (/v1/checks) → 外部網站（使用者輸入的網址）→ PostgreSQL + Object Storage（縮圖）`。
+**1. 資料流：** `Browser → Web BFF (/api/checks) → Core API (/v1/checks) → 外部網站（使用者輸入的網址）→ Primary DB + Object Storage（縮圖）`。
 
-**2. 值得保護的資產：** 雲端主機憑證、內網 Docker 服務（PostgreSQL、Redis）、API worker 的記憶體與 CPU、資料庫空間，以及其他使用者的檢查紀錄。
+**2. 值得保護的資產：** 雲端主機憑證、內網私有服務（DB、快取）、API worker 的記憶體與 CPU、資料庫空間，以及其他租戶的檢查紀錄。
 
 **3. 沿邊界找到的威脅：**
 
-- **提權／外洩（SSRF，伺服器端請求偽造）：** 攻擊者故意填進內網位址，誘騙伺服器幫他打自家內網——例如 `http://169.254.169.254/latest/meta-data/`（雲端主機的憑證介面），或是一個會 `302` 轉址到 `http://127.0.0.1:6379`（內網 Redis）的公開網址。
-- **阻斷服務（慢速／超大回應）：** 攻擊者貼一個吐出 10 GB 資料或卡住 5 分鐘的網址，把 worker 連線池塞爆。
-- **外洩（IDOR，不安全物件直接參考）：** 帳號 B 拿自己合法的登入 token，把網址裡的 ID 換成帳號 A 的（`GET /v1/checks/<A的id>`），偷看別人的檢查報告。
+- **提權／外洩（SSRF，伺服器端請求偽造）：** 攻擊者故意填進內網位址，誘騙伺服器幫他打自家內網——例如 `http://169.254.169.254/latest/meta-data/`（雲端主機的憑證介面），或是一個會 `302` 轉址到 `http://127.0.0.1:6379`（內網快取）的公開網址。
+- **阻斷服務（慢速／超大回應與爆量流量）：** 攻擊者貼一個吐出 10 GB 資料或卡住 5 分鐘的網址，把 worker 連線池塞爆並拖垮其他租戶。
+- **外洩（IDOR，不安全物件直接參考）：** 租戶 B 拿自己合法的登入 token，把網址裡的 ID 換成租戶 A 的（`GET /v1/checks/<A的id>`），偷看別人的檢查報告。
 - **竄改／XSS（跨站腳本攻擊）：** 抓回來的 HTML 藏著 `<script>`，或 SVG 縮圖夾帶惡意 JavaScript，如果直接畫進報告頁面就會在瀏覽者的分頁裡執行。
 
 **4. 寫 code 前先定下的決定：**
 
 - 抽一個共用的 `publicFetch` helper：連線當下驗證解析後的 IP、手動追轉址並每一跳重驗，限制最多 5 次轉址、8 秒 timeout、2 MB 回應上限——*mitigate*。
-- 雲端主機強制開啟 **IMDSv2**（Instance Metadata Service v2，讀取主機憑證前必須先透過 `PUT` 取得 session token，直接擋掉單純的 `GET` 型 SSRF）、隔離內網服務——*contain*。
-- `check_reports` 查詢一律帶 `WHERE id = $1 AND account_id = $2`，別人的 ID 回 `404`——*mitigate*。
-- 抓回來的文字一律經過 React 跳脫（escaping），縮圖重新轉成 PNG，並套用 **Strict CSP**（要求瀏覽器只執行帶有伺服器隨機 nonce 或建置期雜湊值的腳本）——*mitigate + contain*。
+- 雲端主機強制開啟 **IMDSv2**（Instance Metadata Service v2，讀取主機憑證前必須先透過 `PUT` 取得 session token，直接擋掉單純的 `GET` 型 SSRF）、隔離內網服務，並將重型抓取丟進有上限的 queue 搭配 circuit breaker——*contain*。
+- `check_reports` 查詢一律帶 `WHERE id = $1 AND tenant_id = $2`，別人的 ID 回 `404`——*mitigate*。
+- 抓回來的文字一律經過框架跳脫（escaping），縮圖重新轉成 PNG，並套用 **Strict CSP**（要求瀏覽器只執行帶有伺服器隨機 nonce 或建置期雜湊值的腳本）——*mitigate + contain*。
 - 記錄被拒絕的 SSRF 請求，對異常 `404` 與 rate limit 尖峰設告警——*detect*。
 
 在紙上花五分鐘，就在第一個 PR 出現之前消滅了四個嚴重漏洞。
@@ -58,7 +58,7 @@ title: "不流於形式的 threat modelling：資產、攻擊者與 blast radius
 | 漏洞 | Blast radius | 優先級 |
 | --- | --- | --- |
 | 資料庫密碼或雲端 IAM key 外洩 | 整個產品、所有使用者、所有歷史資料 | 上線前立刻修 |
-| `GET /items/:id` 漏加 `account_id` 過濾（IDOR） | 所有租戶的私人資料 | 上線前立刻修 |
+| `GET /projects/:id` 漏加 `tenant_id` 過濾（IDOR） | 所有租戶的私人資料 | 上線前立刻修 |
 | SSRF 打到雲端 metadata endpoint | 主機上的雲端憑證被偷走 | 上線前立刻修 |
 | 沒有使用者輸入的靜態頁缺 CSP header | 立即風險低，但 defence in depth 較弱 | 全面推廣前補齊 |
 | 偶爾有吵鬧爬蟲打到已快取的公開頁 | 少量頻寬消耗 | 監控並在需要時加 rate limit |
