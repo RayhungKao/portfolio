@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="980" viewBox="0 0 1680 980" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1780" height="1055" viewBox="0 0 1780 1055" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
 <defs>
 <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
 <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e8623a"/></marker>
@@ -9,202 +9,207 @@
 <text x="20" y="34" font-size="20" font-weight="700" text-anchor="start" fill="#1f1f1f">Universal SaaS architecture map: security threats (red) and traffic / outage / CAP boundaries (amber)</text>
 <rect x="20" y="51" width="22" height="14" rx="6" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
 <text x="48" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#1f1f1f">Service</text>
-<rect x="115.1" y="51" width="22" height="14" rx="6" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
-<text x="143.1" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#1f1f1f">Data / Secrets</text>
-<rect x="261.29999999999995" y="51" width="22" height="14" rx="6" fill="#fff" stroke="#2fa84f" stroke-width="2"/>
-<text x="289.29999999999995" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#1f1f1f">Queue / Bus</text>
-<rect x="385.59999999999997" y="51" width="22" height="14" rx="6" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="4 3"/>
-<text x="413.59999999999997" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#1f1f1f">Outside actor</text>
-<rect x="524.5" y="51" width="22" height="14" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="552.5" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#991b1b">Security threat</text>
-<rect x="678.0" y="51" width="22" height="14" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
-<text x="706.0" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#92400e">Traffic / Outage / CAP</text>
-<line x1="882.6" y1="58" x2="910.6" y2="58" stroke="#e8623a" stroke-width="3"/>
-<text x="916.6" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#1f1f1f">Upload / file bytes</text>
-<line x1="1037.6" y1="58" x2="1065.6" y2="58" stroke="#c4c4c0" stroke-width="2"/>
-<text x="1071.6" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#1f1f1f">Requests, queries &amp; events</text>
-<text x="20" y="112" font-size="13" font-weight="700" text-anchor="start" fill="#555555">1. Clients &amp; Callers</text>
-<text x="235" y="112" font-size="13" font-weight="700" text-anchor="start" fill="#555555">2. Edge &amp; Ingress</text>
-<text x="460" y="112" font-size="13" font-weight="700" text-anchor="start" fill="#555555">3. Application Services</text>
-<text x="860" y="112" font-size="13" font-weight="700" text-anchor="start" fill="#555555">4. Data, State &amp; Secrets</text>
-<text x="1255" y="112" font-size="13" font-weight="700" text-anchor="start" fill="#555555">5. External &amp; Observability</text>
-<rect x="20" y="205" width="180" height="80" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="110.0" y="230.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Browser / Mobile</text>
-<text x="110.0" y="251.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">End users &amp; Admins</text>
-<text x="110.0" y="270.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">DOM · Cookies · OAuth</text>
-<text x="22" y="303" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ untrusted client UI</text>
-<text x="22" y="320" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ burst traffic &amp; retries</text>
-<rect x="20" y="395" width="180" height="80" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="110.0" y="420.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">API / OAuth Clients</text>
-<text x="110.0" y="441.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">CLIs, partners,</text>
-<text x="110.0" y="460.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">third-party integrations</text>
-<text x="22" y="493" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ API keys / OAuth 2.1</text>
-<text x="22" y="510" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ skips frontend UI</text>
-<rect x="20" y="585" width="180" height="80" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="110.0" y="610.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">External Webhooks</text>
-<text x="110.0" y="631.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Payments, email,</text>
-<text x="110.0" y="650.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">identity events</text>
-<text x="22" y="683" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ signed HTTPS POST</text>
-<text x="22" y="700" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ at-least-once delivery</text>
-<rect x="235" y="205" width="160" height="460" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
-<text x="315.0" y="330.5" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Edge / CDN</text>
-<text x="315.0" y="349.5" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">WAF / Ingress</text>
-<text x="315.0" y="368.5" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f"></text>
-<text x="315.0" y="387.5" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">DNS · TLS · DDoS</text>
-<text x="315.0" y="406.5" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">WAF · Rate limit</text>
-<text x="315.0" y="425.5" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Load balancer /</text>
-<text x="315.0" y="444.5" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">API Gateway</text>
-<text x="315.0" y="463.5" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f"></text>
-<text x="315.0" y="482.5" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Origin protection</text>
-<text x="315.0" y="501.5" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">(VPC / Tunnel /</text>
-<text x="315.0" y="520.5" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">IP allowlist)</text>
-<rect x="460" y="205" width="240" height="86" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
-<text x="580.0" y="233.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Web Frontend / BFF</text>
-<text x="580.0" y="254.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">SSR / SPA / BFF proxy</text>
-<text x="580.0" y="273.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">CSP · CSRF · Cookies</text>
-<text x="462" y="309" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ isolates browser JS</text>
-<text x="462" y="326" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ no direct DB secrets</text>
-<rect x="460" y="395" width="240" height="92" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
-<text x="580.0" y="426.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Core API / Services</text>
-<text x="580.0" y="447.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">AuthN / AuthZ (RBAC)</text>
-<text x="580.0" y="466.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Validation · Business rules</text>
-<text x="462" y="505" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ stateless · horizontal scale</text>
-<text x="462" y="522" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ timeouts · circuit breakers</text>
-<rect x="460" y="595" width="240" height="86" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
-<text x="580.0" y="623.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Async Workers &amp; Cron</text>
-<text x="580.0" y="644.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">File parsing, exports,</text>
-<text x="580.0" y="663.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">billing &amp; webhook jobs</text>
-<text x="462" y="699" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ competing consumers</text>
-<text x="462" y="716" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ crash-safe &amp; idempotent</text>
-<rect x="860" y="205" width="235" height="76" rx="8" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
-<text x="977.5" y="228.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Object / Blob Storage</text>
-<text x="977.5" y="249.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Uploads, exports, media</text>
-<text x="977.5" y="268.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Private bucket · SHA-256</text>
-<text x="862" y="299" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ S3 / R2 / GCS</text>
-<rect x="860" y="325" width="235" height="76" rx="8" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
-<text x="977.5" y="348.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Cache / Session Store</text>
-<text x="977.5" y="369.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Sessions, rate limits,</text>
-<text x="977.5" y="388.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">hot reads (TTL)</text>
-<text x="862" y="419" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ Redis / Valkey</text>
-<rect x="860" y="445" width="235" height="80" rx="8" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
-<text x="977.5" y="470.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Primary Database</text>
-<text x="977.5" y="491.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Multi-tenant (tenant_id)</text>
-<text x="977.5" y="510.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">ACID · Triggers · Encryption</text>
-<text x="862" y="543" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ PostgreSQL / MySQL</text>
-<rect x="860" y="570" width="235" height="74" rx="8" fill="#fff" stroke="#2fa84f" stroke-width="2"/>
-<text x="977.5" y="592.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Message Queue / Bus</text>
-<text x="977.5" y="613.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Buffers traffic spikes</text>
-<text x="977.5" y="632.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">At-least-once delivery</text>
-<text x="862" y="662" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ SQS / Kafka / PG queue</text>
-<rect x="860" y="690" width="235" height="70" rx="8" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
-<text x="977.5" y="710.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Secrets &amp; KMS</text>
-<text x="977.5" y="731.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">DB creds, API keys,</text>
-<text x="977.5" y="750.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">signing &amp; encryption keys</text>
-<text x="862" y="778" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ Vault / AWS KMS / Env</text>
-<rect x="1255" y="205" width="385" height="82" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="1447.5" y="231.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">External APIs &amp; IdP (SSO / OAuth)</text>
-<text x="1447.5" y="252.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Payments · Mail · AI APIs · User URLs</text>
-<text x="1447.5" y="271.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Untrusted or slow third parties</text>
-<text x="1257" y="305" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ outbound fetch + SSO/OIDC callbacks</text>
-<text x="1257" y="322" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ enforce IP checks, timeouts &amp; retries</text>
-<rect x="1235" y="365" width="425" height="395" rx="10" fill="#f6f6f4" stroke="#d8d8d4" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="1255" y="392" font-size="12" font-weight="400" text-anchor="start" fill="#1f1f1f">Stage 3: Off-host Observability, SIEM &amp; Recovery</text>
-<rect x="1255" y="415" width="385" height="86" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
-<text x="1447.5" y="443.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Metrics, Logs &amp; CSP Reports</text>
-<text x="1447.5" y="464.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">401/403/404/429 spikes · Latency</text>
-<text x="1447.5" y="483.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Boundary &amp; integrity alerts</text>
-<text x="1257" y="519" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ Prometheus / Loki / Sentry / OTel</text>
-<text x="1257" y="536" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ redacts cookies, tokens &amp; PII</text>
-<rect x="1255" y="575" width="385" height="88" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="1447.5" y="604.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Encrypted Backups, DR &amp; SIEM</text>
-<text x="1447.5" y="625.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Tested PITR restores · CloudTrail</text>
-<text x="1447.5" y="644.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">WAF logs · Incident runbooks</text>
-<text x="1257" y="681" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ isolated off-host storage</text>
-<text x="1257" y="698" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ postmortems become CI regression tests</text>
-<rect x="20" y="845" width="1640" height="112" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-<text x="38" y="870" font-size="13" font-weight="700" text-anchor="start" fill="#555555">6. Build &amp; Deploy Pipeline (Shift-Left / Supply Chain)</text>
-<rect x="38" y="884" width="240" height="56" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
-<text x="158.0" y="906.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Source &amp; Git Hooks</text>
-<text x="158.0" y="927.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Pre-commit secret scan</text>
-<rect x="338" y="884" width="260" height="56" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="468.0" y="906.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Third-Party Packages</text>
-<text x="468.0" y="927.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Lockfiles · npm/PyPI audit</text>
-<rect x="658" y="884" width="280" height="56" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
-<text x="798.0" y="906.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">CI Security Gates</text>
-<text x="798.0" y="927.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">SAST · DAST · Security e2e</text>
-<rect x="998" y="884" width="250" height="56" rx="8" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
-<text x="1123.0" y="906.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Immutable Artifacts</text>
-<text x="1123.0" y="927.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Signed image · SHA deploy</text>
-<path d="M278,912 L338,912" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
-<path d="M598,912 L658,912" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
-<path d="M938,912 L998,912" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
-<rect x="1290" y="876" width="350" height="66" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1465.0" y="903.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">8. Supply Chain &amp; Secret Leaks</text>
-<text x="1465.0" y="921.0" font-size="11" font-weight="400" text-anchor="middle" fill="#991b1b">Leaked .env keys · hijacked deps · unpinned CI actions</text>
-<path d="M1290,912 L1250,912" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
-<path d="M200,245 L235,245" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)" marker-start="url(#ags)"/>
-<path d="M200,435 L235,435" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)" marker-start="url(#ags)"/>
-<path d="M200,625 L235,625" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
-<path d="M395,248 L460,248" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
-<text x="402" y="238" font-size="11" font-weight="400" text-anchor="start" fill="#555555">HTTPS</text>
-<path d="M395,441 L460,441" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
-<text x="401" y="431" font-size="11" font-weight="400" text-anchor="start" fill="#555555">direct</text>
-<path d="M395,625 L426,625 L426,468 L460,468" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
-<text x="400" y="615" font-size="11" font-weight="400" text-anchor="start" fill="#555555">hook</text>
-<path d="M580,291 L580,395" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
-<text x="588" y="345" font-size="11" font-weight="400" text-anchor="start" fill="#555555">Bearer / RPC</text>
-<path d="M700,412 L765,412 L765,243 L860,243" fill="none" stroke="#e8623a" stroke-width="3" marker-end="url(#ao)"/>
-<text x="772" y="233" font-size="11" font-weight="400" text-anchor="start" fill="#e8623a">upload bytes</text>
-<path d="M700,432 L788,432 L788,363 L860,363" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
-<path d="M700,452 L788,452 L788,485 L860,485" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
-<text x="795" y="476" font-size="11" font-weight="400" text-anchor="start" fill="#555555">SQL</text>
-<path d="M700,472 L755,472 L755,607 L860,607" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
-<path d="M700,482 L728,482 L728,725 L860,725" fill="none" stroke="#c4c4c0" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#ag)"/>
-<text x="734" y="717" font-size="11" font-weight="400" text-anchor="start" fill="#555555">keys</text>
-<path d="M860,626 L700,626" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
-<text x="758" y="617" font-size="11" font-weight="400" text-anchor="start" fill="#555555">claim job</text>
-<path d="M700,650 L742,650 L742,265 L860,265" fill="none" stroke="#e8623a" stroke-width="3" marker-end="url(#ao)"/>
-<path d="M655,395 L655,315 L1155,315 L1155,246 L1255,246" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
-<text x="1162" y="236" font-size="11" font-weight="400" text-anchor="start" fill="#555555">outbound / SSO</text>
-<rect x="20" y="128" width="225" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="132.5" y="148.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">1. XSS · 2. CSRF · Token theft</text>
-<text x="132.5" y="166.0" font-size="11" font-weight="400" text-anchor="middle" fill="#991b1b">Malicious JS / cross-site cookie POST</text>
-<path d="M110,180 L110,203" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
-<rect x="260" y="128" width="235" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="377.5" y="148.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">3. DDoS · Origin bypass</text>
-<text x="377.5" y="166.0" font-size="11" font-weight="400" text-anchor="middle" fill="#991b1b">Direct-to-IP / spoofed IP headers</text>
-<path d="M412,180 L412,244" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
-<rect x="510" y="128" width="240" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="630.0" y="148.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">4. IDOR · Broken AuthZ</text>
-<text x="630.0" y="166.0" font-size="11" font-weight="400" text-anchor="middle" fill="#991b1b">Valid token + swapped tenant/object ID</text>
-<path d="M716,180 L716,405 L702,405" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
-<rect x="830" y="128" width="265" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="962.5" y="148.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">5. SQLi · Data tampering</text>
-<text x="962.5" y="166.0" font-size="11" font-weight="400" text-anchor="middle" fill="#991b1b">Query inject · rewrite immutable history</text>
-<path d="M962,180 L962,203" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
-<path d="M1095,154 L1118,154 L1118,485 L1097,485" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
-<rect x="1255" y="128" width="385" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="1447.5" y="148.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">7a. SSRF (Outbound Server-Side Request Forgery)</text>
-<text x="1447.5" y="166.0" font-size="11" font-weight="400" text-anchor="middle" fill="#991b1b">169.254.169.254 · internal services · 302 redirect</text>
-<path d="M1447,180 L1447,203" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
-<rect x="20" y="725" width="205" height="54" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="122.5" y="746.0" font-size="12" font-weight="700" text-anchor="middle" fill="#991b1b">7b. Forged Webhooks</text>
-<text x="122.5" y="764.0" font-size="10.5" font-weight="400" text-anchor="middle" fill="#991b1b">Fake POST / replay attack</text>
-<path d="M110,725 L110,667" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
-<rect x="460" y="725" width="290" height="54" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
-<text x="605.0" y="746.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">6. Malicious Uploads &amp; OOM</text>
-<text x="605.0" y="764.0" font-size="11" font-weight="400" text-anchor="middle" fill="#991b1b">MIME spoof · SVG &lt;script&gt; · pixel bomb</text>
-<path d="M580,725 L580,683" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
-<rect x="235" y="700" width="210" height="78" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 3"/>
-<text x="340" y="722" font-size="12.5" font-weight="700" text-anchor="middle" fill="#92400e">A. Traffic Spikes &amp; Bursts</text>
-<text x="340" y="741" font-size="11" font-weight="400" text-anchor="middle" fill="#92400e">DDoS / retry storms →</text>
-<text x="340" y="758" font-size="11" font-weight="400" text-anchor="middle" fill="#92400e">Edge limit · queue · 429/503</text>
-<path d="M315,700 L315,667" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#aa)"/>
-<rect x="860" y="778" width="350" height="54" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 3"/>
-<text x="1035" y="799" font-size="12.5" font-weight="700" text-anchor="middle" fill="#92400e">B. Network Partition &amp; CAP (Fail-Open vs Fail-Closed)</text>
-<text x="1035" y="817" font-size="11" font-weight="400" text-anchor="middle" fill="#92400e">AuthZ/KMS/DB = CP fail-closed (503) · Cache = AP fail-open + alert</text>
-<path d="M1130,778 L1130,363 L1097,363" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#aa)"/>
-<rect x="1235" y="778" width="425" height="54" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 3"/>
-<text x="1447" y="799" font-size="12.5" font-weight="700" text-anchor="middle" fill="#92400e">C. Packet Loss, Machine Crash &amp; Retries</text>
-<text x="1447" y="817" font-size="11" font-weight="400" text-anchor="middle" fill="#92400e">Every hop can drop or crash → timeouts, circuit breakers, Idempotency-Key</text>
+<rect x="117.80000000000001" y="51" width="22" height="14" rx="6" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
+<text x="145.8" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#1f1f1f">Data / Secrets</text>
+<rect x="267.40000000000003" y="51" width="22" height="14" rx="6" fill="#fff" stroke="#2fa84f" stroke-width="2"/>
+<text x="295.40000000000003" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#1f1f1f">Queue / Bus</text>
+<rect x="394.80000000000007" y="51" width="22" height="14" rx="6" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="422.80000000000007" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#1f1f1f">Outside actor</text>
+<rect x="537.0" y="51" width="22" height="14" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="565.0" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#991b1b">Security threat</text>
+<rect x="694.0" y="51" width="22" height="14" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="722.0" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#92400e">Traffic / Outage / CAP</text>
+<line x1="902.8" y1="58" x2="930.8" y2="58" stroke="#e8623a" stroke-width="3"/>
+<text x="936.8" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#1f1f1f">Upload / file bytes</text>
+<line x1="1062.8" y1="58" x2="1090.8" y2="58" stroke="#c4c4c0" stroke-width="2"/>
+<text x="1096.8" y="62" font-size="13" font-weight="400" text-anchor="start" fill="#1f1f1f">Requests, queries &amp; events</text>
+<text x="20" y="96" font-size="13" font-weight="700" text-anchor="start" fill="#555555">1. Clients &amp; Callers</text>
+<text x="285" y="96" font-size="13" font-weight="700" text-anchor="start" fill="#555555">2. Edge &amp; Ingress</text>
+<text x="530" y="96" font-size="13" font-weight="700" text-anchor="start" fill="#555555">3. Application Services</text>
+<text x="930" y="96" font-size="13" font-weight="700" text-anchor="start" fill="#555555">4. Data, State &amp; Secrets</text>
+<text x="1320" y="96" font-size="13" font-weight="700" text-anchor="start" fill="#555555">5. External &amp; Observability</text>
+<rect x="20" y="128" width="250" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="145.0" y="151.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">1. XSS · 2. CSRF · Theft</text>
+<text x="145.0" y="169.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">Malicious JS · cross-site POST</text>
+<rect x="285" y="128" width="225" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="397.5" y="151.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">3. DDoS · Origin bypass</text>
+<text x="397.5" y="169.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">Direct-to-IP · spoofed IP</text>
+<rect x="930" y="128" width="260" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1060.0" y="151.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">5. SQLi · Data tampering</text>
+<text x="1060.0" y="169.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">Query inject · history rewrite</text>
+<rect x="1320" y="128" width="420" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1530.0" y="151.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">7a. SSRF (Outbound Server-Side Request Forgery)</text>
+<text x="1530.0" y="169.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">169.254.169.254 · internal services · 302 redirect</text>
+<rect x="20" y="220" width="205" height="80" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="122.5" y="245.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Browser / Mobile</text>
+<text x="122.5" y="266.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">End users &amp; Admins</text>
+<text x="122.5" y="285.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">DOM · Cookies · OAuth</text>
+<text x="22" y="318" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ untrusted client UI</text>
+<text x="22" y="335" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ burst traffic &amp; retries</text>
+<rect x="20" y="425" width="205" height="80" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="122.5" y="450.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">API / OAuth Clients</text>
+<text x="122.5" y="471.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">CLIs, partners,</text>
+<text x="122.5" y="490.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">3rd-party integrations</text>
+<text x="22" y="523" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ API keys / OAuth 2.1</text>
+<text x="22" y="540" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ skips frontend UI</text>
+<rect x="20" y="615" width="205" height="80" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="122.5" y="640.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">External Webhooks</text>
+<text x="122.5" y="661.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Payments, email,</text>
+<text x="122.5" y="680.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">identity events</text>
+<text x="22" y="713" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ signed HTTPS POST</text>
+<text x="22" y="730" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ at-least-once delivery</text>
+<rect x="285" y="220" width="160" height="475" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="365.0" y="353.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Edge / CDN</text>
+<text x="365.0" y="372.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">WAF / Ingress</text>
+<text x="365.0" y="391.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f"></text>
+<text x="365.0" y="410.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">DNS · TLS · DDoS</text>
+<text x="365.0" y="429.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">WAF · Rate limit</text>
+<text x="365.0" y="448.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Load balancer /</text>
+<text x="365.0" y="467.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">API Gateway</text>
+<text x="365.0" y="486.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f"></text>
+<text x="365.0" y="505.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Origin protection</text>
+<text x="365.0" y="524.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">(VPC / Tunnel /</text>
+<text x="365.0" y="543.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">IP allowlist)</text>
+<rect x="530" y="220" width="250" height="82" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="655.0" y="246.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Web Frontend / BFF</text>
+<text x="655.0" y="267.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">SSR / SPA / BFF proxy</text>
+<text x="655.0" y="286.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">CSP · CSRF · Cookies</text>
+<text x="532" y="320" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ isolates browser JS</text>
+<text x="532" y="337" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ no direct DB secrets</text>
+<rect x="595" y="344" width="255" height="54" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="722.5" y="366.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">4. IDOR · Broken AuthZ</text>
+<text x="722.5" y="384.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">Valid token · swapped tenant ID</text>
+<rect x="530" y="425" width="250" height="88" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="655.0" y="454.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Core API / Services</text>
+<text x="655.0" y="475.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">AuthN / AuthZ (RBAC)</text>
+<text x="655.0" y="494.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Validation · Business rules</text>
+<text x="532" y="531" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ stateless · horizontal scale</text>
+<text x="532" y="548" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ timeouts · circuit breakers</text>
+<rect x="530" y="620" width="250" height="82" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="655.0" y="646.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Async Workers &amp; Cron</text>
+<text x="655.0" y="667.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">File parsing, exports,</text>
+<text x="655.0" y="686.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">billing &amp; webhook jobs</text>
+<text x="532" y="720" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ competing consumers</text>
+<text x="532" y="737" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ crash-safe &amp; idempotent</text>
+<rect x="930" y="220" width="260" height="78" rx="8" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
+<text x="1060.0" y="244.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Primary Database</text>
+<text x="1060.0" y="265.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Multi-tenant (tenant_id)</text>
+<text x="1060.0" y="284.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">ACID · Triggers · Encryption</text>
+<text x="932" y="316" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ PostgreSQL / MySQL</text>
+<rect x="930" y="335" width="260" height="72" rx="8" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
+<text x="1060.0" y="356.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Cache / Session Store</text>
+<text x="1060.0" y="377.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Sessions, rate limits,</text>
+<text x="1060.0" y="396.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">hot reads (TTL)</text>
+<text x="932" y="425" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ Redis / Valkey</text>
+<rect x="930" y="445" width="260" height="70" rx="8" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
+<text x="1060.0" y="465.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Secrets &amp; KMS</text>
+<text x="1060.0" y="486.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">DB creds, API keys,</text>
+<text x="1060.0" y="505.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">signing &amp; encryption keys</text>
+<text x="932" y="533" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ Vault / AWS KMS / Env</text>
+<rect x="930" y="555" width="260" height="72" rx="8" fill="#fff" stroke="#2fa84f" stroke-width="2"/>
+<text x="1060.0" y="576.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Message Queue / Bus</text>
+<text x="1060.0" y="597.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Buffers traffic spikes</text>
+<text x="1060.0" y="616.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">At-least-once delivery</text>
+<text x="932" y="645" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ SQS / Kafka / PG queue</text>
+<rect x="930" y="665" width="260" height="74" rx="8" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
+<text x="1060.0" y="687.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Object / Blob Storage</text>
+<text x="1060.0" y="708.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Uploads, exports, media</text>
+<text x="1060.0" y="727.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Private bucket · SHA-256</text>
+<text x="932" y="757" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ S3 / R2 / GCS</text>
+<rect x="1320" y="220" width="420" height="82" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1530.0" y="246.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">External APIs &amp; IdP (SSO / OAuth)</text>
+<text x="1530.0" y="267.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Payments · Mail · AI APIs · User URLs</text>
+<text x="1530.0" y="286.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Untrusted or slow third parties</text>
+<text x="1322" y="320" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ outbound fetch + SSO/OIDC callbacks</text>
+<text x="1322" y="337" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ enforce IP checks, timeouts &amp; retries</text>
+<rect x="1300" y="368" width="460" height="380" rx="10" fill="#f6f6f4" stroke="#d8d8d4" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1320" y="395" font-size="12" font-weight="400" text-anchor="start" fill="#1f1f1f">Stage 3: Off-host Observability, SIEM &amp; Recovery</text>
+<rect x="1320" y="418" width="420" height="86" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="1530.0" y="446.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Metrics, Logs &amp; CSP Reports</text>
+<text x="1530.0" y="467.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">401/403/404/429 spikes · Latency</text>
+<text x="1530.0" y="486.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Boundary &amp; integrity alerts</text>
+<text x="1322" y="522" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ Prometheus / Loki / Sentry / OTel</text>
+<text x="1322" y="539" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ redacts cookies, tokens &amp; PII</text>
+<rect x="1320" y="578" width="420" height="88" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1530.0" y="607.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Encrypted Backups, DR &amp; SIEM</text>
+<text x="1530.0" y="628.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Tested PITR restores · CloudTrail</text>
+<text x="1530.0" y="647.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">WAF logs · Incident runbooks</text>
+<text x="1322" y="684" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ isolated off-host storage</text>
+<text x="1322" y="701" font-size="12" font-weight="400" text-anchor="start" fill="#555555">→ postmortems become CI regression tests</text>
+<rect x="20" y="778" width="230" height="76" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="135.0" y="802.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">7b. Forged Webhooks</text>
+<text x="135.0" y="820.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">Fake provider POST</text>
+<text x="135.0" y="838.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">without valid signature</text>
+<rect x="270" y="778" width="240" height="76" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="390.0" y="802.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#92400e">A. Traffic Spikes &amp; Bursts</text>
+<text x="390.0" y="820.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#92400e">DDoS / retry storms →</text>
+<text x="390.0" y="838.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#92400e">Edge limit · queue · 429/503</text>
+<rect x="530" y="778" width="265" height="76" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="662.5" y="802.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">6. Malicious Uploads &amp; OOM</text>
+<text x="662.5" y="820.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">MIME spoof · SVG &lt;script&gt;</text>
+<text x="662.5" y="838.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">50k×50k pixel bomb</text>
+<rect x="815" y="778" width="465" height="76" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="1047.5" y="802.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#92400e">B. Network Partition &amp; CAP (Fail-Open vs Fail-Closed)</text>
+<text x="1047.5" y="820.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#92400e">AuthZ / KMS / DB = CP fail-closed (503)</text>
+<text x="1047.5" y="838.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#92400e">Rate-limit cache = AP fail-open + high-priority alert</text>
+<rect x="1300" y="778" width="460" height="76" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="1530.0" y="802.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#92400e">C. Packet Loss, Machine Crash &amp; Retries</text>
+<text x="1530.0" y="820.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#92400e">Every hop can drop or crash mid-flight →</text>
+<text x="1530.0" y="838.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#92400e">Timeouts, circuit breakers &amp; Idempotency-Key</text>
+<rect x="20" y="894" width="1740" height="132" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="38" y="920" font-size="13" font-weight="700" text-anchor="start" fill="#555555">6. Build &amp; Deploy Pipeline (Shift-Left / Supply Chain)</text>
+<rect x="38" y="936" width="250" height="62" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="163.0" y="961.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Source &amp; Git Hooks</text>
+<text x="163.0" y="982.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Pre-commit secret scan</text>
+<rect x="348" y="936" width="270" height="62" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="483.0" y="961.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Third-Party Packages</text>
+<text x="483.0" y="982.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Lockfiles · npm/PyPI audit</text>
+<rect x="678" y="936" width="290" height="62" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="823.0" y="961.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">CI Security Gates</text>
+<text x="823.0" y="982.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">SAST · DAST · Security e2e</text>
+<rect x="1028" y="936" width="260" height="62" rx="8" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
+<text x="1158.0" y="961.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Immutable Artifacts</text>
+<text x="1158.0" y="982.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Signed image · SHA deploy</text>
+<path d="M288,967 L348,967" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
+<path d="M618,967 L678,967" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
+<path d="M968,967 L1028,967" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
+<rect x="1335" y="930" width="405" height="72" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="1537.5" y="952.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">8. Supply Chain &amp; Secret Leaks</text>
+<text x="1537.5" y="970.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">Leaked .env keys · hijacked packages</text>
+<text x="1537.5" y="988.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">unpinned CI actions · compromised deploy</text>
+<path d="M1335,967 L1292,967" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+<path d="M225,260 L285,260" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)" marker-start="url(#ags)"/>
+<path d="M225,465 L285,465" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)" marker-start="url(#ags)"/>
+<path d="M225,655 L285,655" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M445,260 L530,260" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
+<text x="455" y="250" font-size="11" font-weight="400" text-anchor="start" fill="#555555">HTTPS</text>
+<path d="M445,465 L530,465" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
+<text x="455" y="455" font-size="11" font-weight="400" text-anchor="start" fill="#555555">direct</text>
+<path d="M445,655 L485,655 L485,492 L530,492" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
+<text x="452" y="645" font-size="11" font-weight="400" text-anchor="start" fill="#555555">hook</text>
+<path d="M530,284 L506,284 L506,444 L530,444" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
+<text x="500" y="368" font-size="11" font-weight="400" text-anchor="end" fill="#555555">Bearer</text>
+<path d="M780,440 L882,440 L882,259 L930,259" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
+<text x="888" y="249" font-size="11" font-weight="400" text-anchor="start" fill="#555555">SQL</text>
+<path d="M780,456 L898,456 L898,371 L930,371" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
+<path d="M780,476 L930,476" fill="none" stroke="#c4c4c0" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#ag)"/>
+<text x="838" y="468" font-size="11" font-weight="400" text-anchor="start" fill="#555555">keys</text>
+<path d="M780,494 L898,494 L898,583 L930,583" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
+<text x="820" y="515" font-size="11" font-weight="400" text-anchor="start" fill="#555555">enqueue</text>
+<path d="M930,608 L855,608 L855,646 L780,646" fill="none" stroke="#c4c4c0" stroke-width="1.8" marker-end="url(#ag)"/>
+<text x="788" y="637" font-size="11" font-weight="400" text-anchor="start" fill="#555555">claim job</text>
+<path d="M780,682 L855,682 L855,702 L930,702" fill="none" stroke="#e8623a" stroke-width="3" marker-end="url(#ao)"/>
+<text x="788" y="672" font-size="11" font-weight="400" text-anchor="start" fill="#e8623a">file bytes</text>
+<path d="M780,428 L866,428 L866,112 L1258,112 L1258,260 L1320,260" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
+<text x="1264" y="250" font-size="11" font-weight="400" text-anchor="start" fill="#555555">outbound</text>
+<path d="M122,184 L122,218" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+<path d="M365,184 L365,218" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+<path d="M680,398 L680,423" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+<path d="M1060,184 L1060,218" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+<path d="M1530,184 L1530,218" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+<path d="M204,778 L204,697" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+<path d="M365,778 L365,697" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#aa)"/>
+<path d="M748,778 L748,704" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+<path d="M1225,778 L1225,371 L1192,371" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#aa)"/>
+<path d="M1225,371 L1225,259 L1192,259" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#aa)"/>
 </svg>
