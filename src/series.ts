@@ -20,4 +20,8 @@ export const SERIES_INFO: Record<string, { title: string; description?: string }
     title: 'Web Development: Security',
     description: 'From threat models to a shipped defence-in-depth stack: prevent, block in real time, and detect and respond across browser, edge, API, and storage.',
   },
+  microservices: {
+    title: 'System Design: Microservices',
+    description: 'When to split a monolith, how services communicate and stay consistent, and how to survive traffic spikes, partitions, and partial outages.',
+  },
 };
