@@ -16,4 +16,8 @@ export const SERIES_INFO: Record<string, { title: string; description?: string }
     title: 'Web Development: Backend',
     description: 'When a site needs a backend, how one works, which shape to pick, and how to run it.',
   },
+  'web-security': {
+    title: 'Web Development: Security',
+    description: 'From threat models to a shipped defence-in-depth stack: prevent, block in real time, and detect and respond across browser, edge, API, and storage.',
+  },
 };
