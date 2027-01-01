@@ -16,4 +16,8 @@ export const SERIES_INFO: Record<string, { title: string; description?: string }
     title: 'Web Development: Backend',
     description: 'When a site needs a backend, how one works, which shape to pick, and how to run it.',
   },
+  microservices: {
+    title: 'System Design: Microservices',
+    description: 'When to split a monolith, how services communicate and stay consistent, and how to survive traffic spikes, partitions, and partial outages.',
+  },
 };
