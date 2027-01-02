@@ -34,7 +34,7 @@ Browsers do not run TypeScript or JSX, and new syntax reaches browsers at differ
 
 ## 4. Bundler
 
-Hundreds of small modules mean hundreds of requests, and a lot of unused code. A bundler merges them into a few optimized files. See [Compiler and bundler](/blog/compiler-and-bundler).
+Even under HTTP/2 and HTTP/3, loading hundreds of unbundled ES modules triggers nested network waterfalls as the browser discovers imports one layer at a time, and ships unused code. A bundler resolves the module graph ahead of time into a few optimized files—enabling tree-shaking, code splitting, minification, and content-hashed filenames for caching. See [Compiler and bundler](/blog/compiler-and-bundler).
 
 ## 5. Framework
 
@@ -42,7 +42,7 @@ Even with all of the above, every project still has to decide how URLs map to pa
 
 ## The tools come packaged together
 
-In practice you rarely choose each tool. A build tool such as Vite or webpack contains the compiler and bundler. A framework such as Next.js contains a build tool. Knowing the chain tells you which layer you are standing in when something breaks.
+In practice you rarely choose each tool. A build tool such as Vite (with Rolldown), Turbopack, or legacy webpack contains the compiler and bundler. A framework such as Next.js contains a build tool. Knowing the chain tells you which layer you are standing in when something breaks.
 
 > [!PRINCIPLE] Core principle
 > The toolchain is a chain of problems that appear as a project grows, each with a tool that fixes it. Each later article covers one link.

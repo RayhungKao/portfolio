@@ -18,7 +18,7 @@ Every row has one highlighted cell. That is the moment the page HTML actually co
 
 ## CSR: client-side rendering
 
-The HTML is an empty shell, and JavaScript builds the content inside the browser. Deployment is the simplest, because the output is only static files, and moving between pages feels smooth. The cost is that the first load waits for JavaScript, and a crawler that does not run it sees an empty shell, so SEO is weaker.
+The HTML is an empty shell, and JavaScript builds the content inside the browser. Deployment is the simplest, because the output is only static files, and moving between pages feels smooth. The cost is that the first load waits for JavaScript—hurting Largest Contentful Paint (LCP)—and SEO and link sharing are weaker: Googlebot executes JavaScript in a delayed second wave, while social link-preview bots (Open Graph) and many AI crawlers do not execute JavaScript at all and only see an empty shell.
 
 Typical use: dashboards, SaaS tools and creator tools. Example: the screens of an admin panel behind a login.
 
@@ -52,9 +52,15 @@ In the top row (SSG or SSR) the HTML arrives first, so content is visible quickl
 
 Concretely, the HTML already contains a button, but the button has no click handler. In the browser, React runs your components once more, since they already ran once to produce the HTML. It matches them to the HTML already on the page and attaches the click handlers, instead of throwing the HTML away and drawing it again. The price is that the JavaScript still has to download and run before anything responds. React reduces this in two ways. Selective hydration makes parts of the page interactive one by one, starting with the part the user touches first. Server Components run only on the server, so their code is never sent to the browser and never needs hydrating.
 
-## Modes can be mixed
+Hydration also requires the browser's first render to match the HTML produced on the server. Reading browser-only APIs like `window`, or non-deterministic values like `Date.now()` or `Math.random()`, during the initial render causes a **hydration mismatch**, forcing the framework to warn or discard and re-render that subtree.
 
-Different pages of one site can use different modes: the home page SSG, product pages SSR, the admin area CSR. Mixing them without effort is a big part of what a framework gives you.
+## Modes can be mixed—and blended
+
+Different pages of one site can use different modes: the home page SSG, product pages SSR, the admin area CSR. Modern frameworks also blend the three basics to avoid all-or-nothing trade-offs:
+
+- **ISR and on-demand revalidation.** Serve pre-rendered HTML like SSG, then regenerate individual pages in the background on a timer or when a CMS webhook fires—fresh content without full rebuilds.
+- **Streaming SSR (`<Suspense>`).** Instead of waiting for the slowest database query before sending the first byte, the server streams the page shell immediately and sends deferred `<Suspense>` chunks as each query resolves.
+- **Partial Prerendering (PPR), Next.js 16 `use cache`, and Islands.** Even inside a *single* page, static and dynamic work can coexist: a static shell is served immediately while dynamic holes stream in (PPR / `use cache`), or static HTML ships with isolated interactive widgets hydrated on demand (Astro's Islands Architecture).
 
 ## Rendering mode and the backend are two separate questions
 

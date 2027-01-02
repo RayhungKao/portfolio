@@ -25,11 +25,28 @@ app/layout.tsx               ← root layout, wraps the whole site
    └─ app/work/[id]/page.tsx    → /work/ai-agent
 ```
 
-Only the root layout is required, because it has to output `<html>` and `<body>`. Other layouts are optional: add one when a group of URLs should share a frame. In a static export, a dynamic route also needs `generateStaticParams` to list the ids, so the build knows which pages to generate.
+Only the root layout is required, because it has to output `<html>` and `<body>`. Other layouts are optional: add one when a group of URLs should share a frame. You can also use a **route group** like `(marketing)` to share a layout or organize folders without adding a segment to the URL. In a static export, a dynamic route also needs `generateStaticParams` to list the ids, so the build knows which pages to generate.
+
+In Next.js 15 and 16, `params` and `searchParams` passed to pages and layouts are Promises that must be awaited:
+
+```tsx
+// app/work/[id]/page.tsx
+export default async function WorkItemPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ tab?: string }>
+}) {
+  const { id } = await params
+  const { tab } = await searchParams
+  return <ProjectSlide id={id} tab={tab} />
+}
+```
 
 ## Layouts are nested and are not unmounted on navigation
 
-At `/work/ai-agent` the screen is layers: the root layout wraps the work layout, which wraps `[id]/page.tsx`. When the URL moves between pages under the same layout, that layout's React state and DOM are kept. Only `children`, the page, is swapped.
+At `/work/ai-agent` the screen is layers: the root layout wraps the work layout, which wraps `[id]/page.tsx`. During client-side (soft) navigation between pages under the same layout, that layout's React state and DOM are kept, and only `children` (the page) is swapped. A full browser reload or hard navigation still rebuilds everything, and if you explicitly *want* a wrapper to remount and reset state on every navigation, use `template.tsx` instead of `layout.tsx`.
 
 | Navigation | Root layout | Work layout |
 | --- | --- | --- |
@@ -43,7 +60,7 @@ The Work page of this portfolio is a canvas, drawn with Fabric, that holds all t
 
 If the canvas lived in `app/work/[id]/page.tsx`, then `/work` and `/work/ai-agent` would be two different page components. Navigating would unmount one and mount the other, and the canvas would be rebuilt every time.
 
-So the canvas goes in the parent they share, `app/work/layout.tsx`. The pages shrink to nothing (they return `null`) and only declare that the URL exists and provide `generateStaticParams`. The canvas reads the URL itself with `usePathname()` and decides whether a card is open.
+So the canvas goes in the parent they share, `app/work/layout.tsx`. The pages shrink to returning `null` and only declare that the URL exists and provide `generateStaticParams`. Because `app/work/layout.tsx` is a Server Component by default, the interactive canvas itself is a `'use client'` component rendered inside it; that client component reads the URL with `usePathname()` and decides whether a card is open.
 
 ## The alternative and its price
 

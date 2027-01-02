@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="620" viewBox="0 0 1460 620" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e8623a"/></marker>
+<marker id="aos" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e8623a"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a96"/></marker>
+<marker id="ags" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a96"/></marker>
+</defs><rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20" y="34" font-size="20" font-weight="700" text-anchor="start" fill="#1f1f1f">Transactional Outbox + Saga: reliable events without 2PC and compensating on failure</text>
+<text x="20" y="74" font-size="14" font-weight="700" text-anchor="start" fill="#555555">A. Transactional Outbox (eliminates the dual-write bug)</text>
+<rect x="20" y="96" width="250" height="82" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="145.0" y="122.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Orders Service</text>
+<text x="145.0" y="143.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Single local ACID tx:</text>
+<text x="145.0" y="162.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">INSERT order + outbox</text>
+<rect x="350" y="96" width="270" height="82" rx="8" fill="#fff" stroke="#3b7ddd" stroke-width="2"/>
+<text x="485.0" y="122.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Orders DB (orders + outbox)</text>
+<text x="485.0" y="143.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Atomic commit: either both</text>
+<text x="485.0" y="162.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">persist or neither does</text>
+<rect x="700" y="96" width="260" height="82" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="830.0" y="122.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Outbox Relay / CDC</text>
+<text x="830.0" y="143.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Debezium tails WAL or</text>
+<text x="830.0" y="162.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">poller reads unpublished</text>
+<rect x="1040" y="96" width="390" height="82" rx="8" fill="#fff" stroke="#2fa84f" stroke-width="2"/>
+<text x="1235.0" y="122.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Event Bus -&gt; Idempotent Consumers</text>
+<text x="1235.0" y="143.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">At-least-once delivery; consumer deduplicates</text>
+<text x="1235.0" y="162.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">via UNIQUE(event_id) in its own local tx</text>
+<path d="M270,137 L350,137" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M620,137 L700,137" fill="none" stroke="#e8623a" stroke-width="2.5" marker-end="url(#ao)"/>
+<text x="635" y="126" font-size="11" font-weight="400" text-anchor="start" fill="#e8623a">WAL</text>
+<path d="M960,137 L1040,137" fill="none" stroke="#e8623a" stroke-width="2.5" marker-end="url(#ao)"/>
+<text x="972" y="126" font-size="11" font-weight="400" text-anchor="start" fill="#e8623a">publish</text>
+<text x="20" y="240" font-size="14" font-weight="700" text-anchor="start" fill="#555555">B. Saga Pattern: forward local transactions vs compensating actions when step 3 fails</text>
+<rect x="20" y="270" width="270" height="82" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="155.0" y="296.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">1. Orders Service</text>
+<text x="155.0" y="317.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Create order (PENDING)</text>
+<text x="155.0" y="336.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Local DB commit</text>
+<rect x="370" y="270" width="270" height="82" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="505.0" y="296.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">2. Inventory Service</text>
+<text x="505.0" y="317.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Reserve 2x SKU-42</text>
+<text x="505.0" y="336.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Local DB commit</text>
+<rect x="720" y="270" width="270" height="82" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="855.0" y="296.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">3. Payments Service</text>
+<text x="855.0" y="317.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Charge card -&gt; FAILS</text>
+<text x="855.0" y="336.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">(Insufficient funds / 504)</text>
+<rect x="1070" y="270" width="360" height="82" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="1250.0" y="297.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#92400e">No Distributed Lock (No 2PC)</text>
+<text x="1250.0" y="315.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#92400e">Steps 1 &amp; 2 already committed locally.</text>
+<text x="1250.0" y="333.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#92400e">Undo requires explicit compensating actions.</text>
+<path d="M290,311 L370,311" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
+<text x="298" y="300" font-size="11" font-weight="400" text-anchor="start" fill="#555555">Reserve</text>
+<path d="M640,311 L720,311" fill="none" stroke="#c4c4c0" stroke-width="2" marker-end="url(#ag)"/>
+<text x="652" y="300" font-size="11" font-weight="400" text-anchor="start" fill="#555555">Charge</text>
+<path d="M990,311 L1068,311" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#aa)"/>
+<rect x="720" y="420" width="270" height="74" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="855.0" y="443.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#991b1b">PaymentFailed Event</text>
+<text x="855.0" y="461.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">Triggers reverse</text>
+<text x="855.0" y="479.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#991b1b">compensation chain</text>
+<rect x="370" y="420" width="270" height="74" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="505.0" y="442.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Compensate 2: Inventory</text>
+<text x="505.0" y="463.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Release reserved SKU-42</text>
+<text x="505.0" y="482.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">(Idempotent command)</text>
+<rect x="20" y="420" width="270" height="74" rx="8" fill="#fff" stroke="#1f1f1f" stroke-width="2"/>
+<text x="155.0" y="442.0" font-size="15" font-weight="700" text-anchor="middle" fill="#1f1f1f">Compensate 1: Orders</text>
+<text x="155.0" y="463.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Mark order CANCELLED</text>
+<text x="155.0" y="482.0" font-size="13" font-weight="400" text-anchor="middle" fill="#1f1f1f">Notify customer</text>
+<path d="M855,352 L855,418" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+<path d="M720,457 L642,457" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+<path d="M370,457 L292,457" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ar)"/>
+<rect x="20" y="530" width="1410" height="58" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="725.0" y="563.0" font-size="12.5" font-weight="700" text-anchor="middle" fill="#92400e">Key Guarantee: Compensations must be retriable and idempotent (e.g. releasing reservation_id=99 twice is a safe no-op).</text>
+</svg>

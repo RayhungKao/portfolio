@@ -16,22 +16,26 @@ In the App Router, a file without `'use client'` is a server component by defaul
 
 | | Server component (default) | Client component (`'use client'`) |
 | --- | --- | --- |
-| Where it runs | Node.js: at build time, or the dev server while developing | The browser (also pre-rendered once at build time) |
+| Where it runs | Node.js: at build time (SSG), on each request (SSR), or in the dev server | The browser (also pre-rendered once on the server for the initial HTML) |
 | Can use | `fs`, `export const metadata`, `generateStaticParams` | `useState`, `useEffect`, `onClick`, `window`, `localStorage` |
 | Cannot use | Hooks, event handlers, `window` | `fs`, `metadata`, `generateStaticParams` |
-| JavaScript sent to the browser | None, only the computed HTML | Yes, the user downloads it |
+| Sent to the browser | No component JS; only HTML and the RSC Payload (Flight stream) | Component JS bundle, hydrated in the browser |
 
 ## The rule: a server component wraps client components
 
 `'use client'` takes effect downward: when a file is marked client, the files it imports are client too. The other way round is fine: a server component can import and render a client component. The usual shape is an outer server component that reads data and sets metadata, and passes the data as props to an inner client component.
 
-One thing to watch: a module that only works on the server (for example one that uses `fs`) breaks the build if a client component imports it. Move the types and pure functions into a separate file, and let the client import only that one.
+Three boundary rules keep that split clean:
+
+- **Props must be serializable (the RSC boundary).** Anything passed from a Server Component to a Client Component is serialized over the network: plain objects, arrays, strings, numbers, `Date`, `Map`, `Set`, and Promises work, while functions, class instances, and raw ORM objects do not. Convert records to plain DTOs before passing them down.
+- **Guard server modules with `import 'server-only'`.** A module that only works on the server (for example one that uses `fs` or database credentials) breaks the build if a client component imports it. Adding `import 'server-only'` at the top makes accidental client imports fail immediately at build time; move shared types and pure functions into a separate file that both sides can import.
+- **Pass Server Components as `children` into Client Components.** A Client Component cannot `import` a Server Component directly, but it *can* accept one as a `children` (or slot) prop rendered by an outer Server Component — for example `<Modal><ServerRenderedDetails /></Modal>`.
 
 ## A client component is pre-rendered once
 
-A client component is also pre-rendered to HTML at build time, so visitors see content as soon as the page opens. Then the browser loads the JavaScript and takes over, which is hydration (see [CSR, SSG and SSR](/blog/csr-ssg-ssr)). So a client component runs once on Node and once in the browser, which brings two limits.
+A client component is also pre-rendered to HTML on the server (at build time or request time), so visitors see content as soon as the page opens. Then the browser loads the JavaScript and takes over, which is hydration (see [CSR, SSG and SSR](/blog/csr-ssg-ssr)). So a client component runs once on Node and once in the browser, which brings two limits.
 
-- **Do not read `window` during initialization.** The pre-render runs on Node, where there is no `window`. State that depends on the screen width must be set after mount in a `useEffect`. Otherwise the pre-rendered HTML differs from the browser's first render and React reports a hydration error.
+- **Do not produce different output on server vs client.** Pre-rendering runs on Node, where there is no `window`, and where `Date.now()` or locale-dependent formatting (`toLocaleDateString()`) can differ from the visitor's browser. Any mismatch causes React to report a hydration error. In React 19, prefer `useSyncExternalStore` (with a deterministic server snapshot) over `setState`-in-`useEffect` for browser-only values like viewport width or `matchMedia`, and pass an explicit `timeZone` / locale when formatting dates.
 - **Some code cannot even be pre-rendered.** A canvas library touches `window` and `canvas` as soon as it loads. Use `next/dynamic` with `{ ssr: false }` so it does not run at build time at all, only in the browser. `ssr: false` is allowed only inside a client component, so you add a very thin `'use client'` file between the server layout and the canvas.
 
 ## Why not all client, and not all server
@@ -62,19 +66,26 @@ Server components render pages. A server can also be asked to do things, and Nex
 // app/orders/actions.ts
 'use server'
 
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+
 export async function placeOrder(formData: FormData) {
   // 1. Who is calling? Anyone can reach this endpoint, so check every time.
   const user = await getSessionUser() // reads the session cookie
-  if (!user) throw new Error('login required')
+  if (!user) redirect('/login')       // or return { error: 'login required' }
 
   // 2. Is the input the right shape? Never trust form data.
   const parsed = orderSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { error: 'bad input' }
 
-  // 3. Hand off to the service layer, which knows the business rules.
-  return createOrder(user.id, parsed.data)
+  // 3. Hand off to the service layer, then refresh cached views.
+  const order = await createOrder(user.id, parsed.data)
+  revalidatePath('/orders')           // or revalidateTag('orders')
+  return { order }
 }
 ```
+
+For expected failures (validation errors, missing auth), return a typed error object or call `redirect()` rather than throwing: in production, Next.js strips thrown error messages down to a generic digest so internal details do not leak. After a mutation succeeds, call `revalidatePath` or `revalidateTag` so affected Server Components pick up fresh data.
 
 `proxy.ts` is a coarse gate, not a replacement for those checks. It is a good place to redirect early, but Route Handlers and Server Actions can be reached by other means, so each one still verifies the user itself.
 

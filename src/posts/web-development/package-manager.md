@@ -18,7 +18,7 @@ On the left, each project has its own full `node_modules`. On the right, pnpm ke
 
 ## What all three do
 
-Read `package.json`, download the dependencies, put them in `node_modules`, write a lockfile, then run scripts. The lockfile records the exact version of every package, so every machine and every install gives the same result.
+Read `package.json`, download the dependencies, put them in `node_modules`, write a lockfile, then run scripts. The lockfile records the exact version, resolved URL, and cryptographic integrity hash (SRI `sha512`) of every package, so every machine and every install verifies and reproduces the exact same bytes.
 
 ## The difference: what `node_modules` looks like
 
@@ -41,14 +41,14 @@ import qs from 'qs'   // happens to work under npm; under pnpm: Cannot find modu
 
 ## Safety defaults have converged
 
-npm 12 does not run the lifecycle scripts of dependencies by default and blocks Git and remote URL dependencies. pnpm has done the same since v10 and Yarn since 4.14. Packages that need scripts are approved with `npm approve-scripts --allow-scripts-pending`. pnpm also has `minimumReleaseAge`, which delays adopting a version that was just published.
+Dependency lifecycle scripts (`preinstall`, `postinstall`) are a common supply-chain attack vector, so modern managers now block them by default and require explicit opt-in per package. pnpm v10+, Yarn 4+, and Bun disable dependency lifecycle scripts out of the box, each with its own approval mechanism: pnpm uses `pnpm approve-scripts` (recording `onlyBuiltDependencies`), Yarn uses `dependenciesMeta.<pkg>.built` or `enableScripts` in `.yarnrc.yml`, Bun uses `trustedDependencies` in `package.json`, and npm supports `ignore-scripts=true` in `.npmrc` (or `--ignore-scripts`). pnpm also offers `minimumReleaseAge` to delay adopting versions that were just published.
 
 ## Practical advice
 
-- Use only one per project, and commit the lockfile. The three lockfiles are not interchangeable.
+- Use only one per project, and commit the lockfile. The lockfiles are not interchangeable.
 - Use strict installs in CI, so a mismatch between dependencies and lockfile fails instead of silently updating.
 - Pin the version with the `packageManager` field in `package.json`. Yarn and pnpm usually go with Corepack. From Node.js 25, Corepack no longer ships with Node and has to be installed separately with `npm install -g corepack`.
-- npm needs no setup. pnpm is strict, saves disk space and supports monorepos well. Yarn Berry's PnP has no `node_modules`, so it can clash with tools that assume the folder exists.
+- npm needs no setup. pnpm is strict, saves disk space and supports monorepos well. Yarn Berry's PnP has no `node_modules`, so it can clash with tools that assume the folder exists. If you already use Bun as your runtime, `bun install` (`bun.lock`, `bun install --frozen-lockfile`, `trustedDependencies`) fills the same role with very fast installs.
 
 > [!PRINCIPLE] Core principle
 > The difference is the structure of `node_modules`. Pick one per project and use strict installs in CI.

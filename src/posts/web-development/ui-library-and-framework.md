@@ -34,12 +34,13 @@ A UI library handles components, state and updating the screen. The table lists 
 | Next.js | React | Full stack, SSR and SSG, file-based routing |
 | Nuxt | Vue | The full-stack framework for Vue |
 | SvelteKit | Svelte | The full-stack framework for Svelte |
-| Astro | React, Vue, Svelte and others | Content sites first, static HTML by default |
+| Astro | React, Vue, Svelte and others | Content sites first, static HTML by default with Islands Architecture for selective hydration |
 | React Router (framework mode) | React | A routing library that can also run as a framework, built on Vite, with SSR and pre-rendering options |
+| TanStack Start | React (and Solid) | Full-stack framework built on Vite and TanStack Router, with type-safe SSR and server functions |
 
 ## When you need a framework
 
-You need one when you want SSG or SSR, file-based routing or API routes. A logged-in app (a SPA) needs only a UI library and a build tool.
+You need one when you want SSG or SSR, file-based routing, or API routes. Even with React 19, features such as React Server Components (RSC) and Server Functions still require framework or bundler integration rather than working with React alone. A logged-in app (a SPA) can start with just a UI library and a build tool, though non-trivial SPAs still assemble a router and a data-fetching cache such as TanStack Query.
 
 ## Choosing a UI library
 

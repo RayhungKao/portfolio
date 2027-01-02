@@ -21,17 +21,17 @@ Matching turns the URL into a route. Rendering picks the component for that rout
 | Approach | Example | Suits | Cost |
 | --- | --- | --- | --- |
 | Write it yourself | A route object plus a `switch` | Projects with very few routes | You handle history, scroll, link interception and base path |
-| Router library | React Router, TanStack Router, wouter | Nested layouts, per-route code splitting, data loading | One more dependency; still client-side, so SEO depends on the rendering mode |
+| Router library | React Router, TanStack Router, wouter | Nested layouts, per-route code splitting, data loading | One more dependency; client-side by default, though React Router v7 framework mode and TanStack Start also support SSR |
 | File-system routing | Next.js, Nuxt, Astro, SvelteKit | When you use a framework | Routes are decided by folders and tied to the framework |
 
 ## The four jobs in code (hand-written)
 
 | Job | What it looks like |
 | --- | --- |
-| Matching | `matchRoute(pathname)` turns a URL into a route object |
+| Matching | `matchRoute(pathname, search)` turns a URL into a route object |
 | Rendering | `renderRoute(route)` returns the matching component with a `switch` |
-| Subscription | Listen to `popstate` and update state when the URL changes |
-| Navigation | `history.pushState`, then notify the subscription; clicks on `<a>` must be intercepted |
+| Subscription | Subscribe to `popstate` and in-app navigation via `useSyncExternalStore` |
+| Navigation | `history.pushState`, then notify listeners; clicks on `<a>` must be intercepted |
 
 Define routes as a discriminated union and TypeScript narrows on `route.name`. With an exhaustive check, adding a route and forgetting to handle it becomes a compile error:
 
@@ -60,29 +60,54 @@ That was Rendering. The other three:
 
 ```tsx
 // Matching: URL → route object
-function matchRoute(pathname: string): Route {
+function matchRoute(pathname: string, search = ''): Route {
   if (pathname === '/') return { name: 'home' }
-  if (pathname === '/blog') return { name: 'blog' }
+  if (pathname === '/blog') {
+    const category = new URLSearchParams(search).get('category') ?? undefined
+    return { name: 'blog', category }
+  }
   const m = pathname.match(/^\/blog\/([^/]+)$/)
-  if (m) return { name: 'post', slug: decodeURIComponent(m[1]) }
+  if (m) {
+    try {
+      return { name: 'post', slug: decodeURIComponent(m[1]) }
+    } catch {
+      return { name: 'notFound' }
+    }
+  }
   return { name: 'notFound' }
 }
 
-// Subscription: update state when the URL changes (back, forward)
-function useRoute(): Route {
-  const [route, setRoute] = useState(() => matchRoute(location.pathname))
-  useEffect(() => {
-    const sync = () => setRoute(matchRoute(location.pathname))
-    window.addEventListener('popstate', sync)
-    return () => window.removeEventListener('popstate', sync)
-  }, [])
-  return route
+// Subscription & Navigation: small pub/sub store + useSyncExternalStore
+const listeners = new Set<() => void>()
+
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  window.addEventListener('popstate', listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('popstate', listener)
+  }
 }
 
-// Navigation: change the URL, then notify the subscription
+function getSnapshot() {
+  return `${location.pathname}${location.search}`
+}
+
+function getServerSnapshot() {
+  return '/'
+}
+
+function useRoute(): Route {
+  const url = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  const q = url.indexOf('?')
+  const pathname = q === -1 ? url : url.slice(0, q)
+  const search = q === -1 ? '' : url.slice(q)
+  return matchRoute(pathname, search)
+}
+
 function navigate(path: string) {
   history.pushState(null, '', path)
-  window.dispatchEvent(new PopStateEvent('popstate'))
+  listeners.forEach((fn) => fn())
 }
 ```
 
@@ -92,8 +117,8 @@ function navigate(path: string) {
 | --- | --- | --- |
 | Matching | `matchRoute()` | The folder structure: `app/blog/[slug]/page.tsx` matches `/blog/:slug` |
 | Rendering | `switch` | The default export of that folder's `page.tsx` |
-| Subscription | Listen to `popstate` | Handled inside the framework |
-| Navigation | `pushState` and click interception | `<Link href>` and `useRouter().push()` |
+| Subscription | `useSyncExternalStore` + `popstate` | Handled inside the framework |
+| Navigation | `pushState` and click interception | `<Link href>` and `useRouter().push()` (from `next/navigation` in a `'use client'` component) |
 
 There is no router configuration and no router library to install. The route is the folder:
 

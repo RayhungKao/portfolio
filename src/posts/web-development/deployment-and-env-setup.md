@@ -19,7 +19,7 @@ The output of CSR and SSG is files, and a static host or CDN can serve them. SSR
 ## Three things static hosting needs
 
 - **History fallback.** With URLs like `/blog/my-post`, refreshing the page asks the server for that path, and the server has no such file. Configure "if no file is found, return `index.html`". The dev server does this for you, so you only meet the problem after release.
-- **Cache headers.** Hashed files under `assets/*` can be cached for a long time as immutable. `index.html` should not be cached, or only briefly, so users get the HTML that points to the new file names.
+- **Cache headers.** Serve hashed files under `assets/*` with `Cache-Control: public, max-age=31536000, immutable`. Serve `index.html` with `Cache-Control: no-cache` so browsers always revalidate and pick up HTML pointing to new asset hashes.
 - **Base path.** When deploying under a sub-path (for example `https://user.github.io/repo/`), set the build tool's `base`, and make the router handle the same prefix.
 
 How common hosts set up the fallback:
@@ -28,7 +28,7 @@ How common hosts set up the fallback:
 | --- | --- |
 | Netlify | A line `/*  /index.html  200` in `public/_redirects` |
 | Vercel | `rewrites` in `vercel.json` |
-| GitHub Pages | No rewrites; the usual trick is to copy `index.html` to `404.html` after the build |
+| GitHub Pages | No rewrites; the usual trick is to copy `index.html` to `404.html` after the build (note: deep links still return HTTP 404, which hurts SEO and Open Graph crawlers) |
 
 ## Environment variables
 
@@ -41,24 +41,25 @@ VITE_SITE_URL=https://example.com
 const url = import.meta.env.VITE_SITE_URL
 ```
 
-Vite only exposes variables starting with `VITE_` to client code, and it substitutes them directly into the output at build time. That makes them completely public to users: they are configuration, not secrets. Real secrets belong in a backend (see [When you need a backend](/blog/when-you-need-a-backend)). Do not commit local override files such as `.env.local`.
+Vite only exposes variables starting with `VITE_` to client code, and it substitutes them directly into the output at build time. That has two consequences: they are completely public to users (configuration, not secrets — real secrets belong in a backend, see [When you need a backend](/blog/when-you-need-a-backend)), and changing a `VITE_*` value requires a full rebuild, which breaks "build once, deploy many" unless you inject runtime config (for example via a small server-served `config.js` or API endpoint). Do not commit local override files such as `.env.local`.
 
-Moving from Vite to Next.js changes the names: client-visible variables start with `NEXT_PUBLIC_` instead, and they are also inlined at build time. Variables without the prefix stay on the server, which is why Next.js can hold secrets in server code and Vite cannot.
+Moving from Vite to Next.js changes the names: client-visible variables start with `NEXT_PUBLIC_` instead, and they are also inlined statically at build time (so dynamic lookups like `process.env[key]` are not replaced and evaluate to `undefined` in the browser). Variables without the prefix stay on the server, which is why Next.js can hold secrets in server code and Vite cannot — though note that in Next.js, server variables read during static generation (SSG) are frozen at build time, while dynamic server routes read them at request runtime.
 
 | | Vite | Next.js |
 | --- | --- | --- |
 | Visible to client code | `VITE_` prefix, read with `import.meta.env` | `NEXT_PUBLIC_` prefix, read with `process.env` |
-| When the value is fixed | Build time | Build time (for client code) |
+| When the value is fixed | Build time | Build time for `NEXT_PUBLIC_` and SSG; request runtime for dynamic server routes |
 | Secrets | Not possible in client code | Server-only variables, no prefix |
 
 ## The CI/CD pipeline
 
 ```text
-checkout → setup Node → install (frozen lockfile) → typecheck → build → deploy
+checkout → setup Node → install (frozen lockfile) → lint → typecheck → test → build → deploy
 ```
 
-- **Pin the Node version.** Vite 8 needs Node.js 20.19+ or 22.12+.
+- **Pin the Node version.** Use Node 22 or 24 LTS (Vite 8 needs Node.js 20.19+ or 22.12+).
 - **Strict install:** `npm ci`, `pnpm install --frozen-lockfile` or `yarn install --immutable`.
+- **Lint & test:** Run your linter and automated test suite before building (see [Frontend testing strategy](/blog/frontend-testing-strategy)).
 - **Type check:** `tsc --noEmit`. If your tsconfig uses project references, use `tsc -b`, otherwise `tsc --noEmit` at the root checks no files at all.
 
 ## When you need a server
