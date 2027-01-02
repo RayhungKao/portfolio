@@ -6,7 +6,7 @@ title: "UI library 與 framework：React、Vue、Next.js 和 Astro 之間的關�
 
 UI library 決定**單一畫面怎麼建出來**。Framework 決定**整個網站怎麼運作**。兩者屬於不同的層次，不是互相取代的關係。
 
-![A framework wraps a UI library and adds the rest of the site](diagram:ui-library-in-framework)
+![Framework 包住 UI library，並補上網站其餘的基礎設施](diagram:ui-library-in-framework)
 
 Framework 把 UI library 包在裡面，再加上 routing、渲染模式、資料載入和建置設定。如果不用 framework，這些東西你都得自己拼起來。
 
@@ -28,12 +28,13 @@ UI library 負責管理元件、狀態，以及更新畫面。下表列出的是
 | Next.js | React | 全端框架，支援 SSR 和 SSG，採用檔案系統路由（file-based routing） |
 | Nuxt | Vue | Vue 的全端框架 |
 | SvelteKit | Svelte | Svelte 的全端框架 |
-| Astro | React、Vue、Svelte 等 | 以內容型網站為優先，預設輸出靜態 HTML |
+| Astro | React、Vue、Svelte 等 | 以內容型網站為優先，預設輸出靜態 HTML，並透過 Islands 架構依需求 hydrate |
 | React Router（framework mode） | React | 原本是 routing 套件，也能當成 framework 使用，底層是 Vite，提供 SSR 和預先渲染選項 |
+| TanStack Start | React（與 Solid） | 建構在 Vite 與 TanStack Router 之上的全端框架，提供型別安全的 SSR 與 server functions |
 
 ## 什麼時候需要 framework
 
-需要 SSG 或 SSR、檔案系統路由，或是 API routes 時，就需要 framework。需要登入才能用的應用程式（SPA），只要一個 UI library 搭配一個建置工具就夠了。
+需要 SSG 或 SSR、檔案系統路由，或是 API routes 時，就需要 framework。即使在 React 19 中，React Server Components（RSC）與 Server Functions 仍需要 framework 或 bundler 整合，無法單靠 React 獨立運作。需要登入才能用的應用程式（SPA）可以只從 UI library 搭配建置工具開始，但規模稍大的 SPA 最後通常還是會自己組裝 router 與資料快取層（例如 TanStack Query）。
 
 ## 怎麼挑選 UI library
 

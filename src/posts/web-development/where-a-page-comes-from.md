@@ -47,7 +47,7 @@ The HTML is usually only the beginning. Many of the later articles are about wha
 
 HTTPS is HTTP wrapped in TLS. TLS gives three things: **encryption** (nobody on the café Wi-Fi can read the traffic), **identity** (you are talking to the real `example.com`) and **integrity** (the content was not altered on the way). Browsers label plain HTTP pages "not secure".
 
-It is not only about the padlock. A secure context is a page the browser trusts enough to unlock powerful features: one served over HTTPS, or from `localhost`. Those secure-context features include Service Workers, geolocation, camera and microphone.
+It is not only about the padlock (which Chrome has since replaced with a tune icon). A secure context is a page the browser trusts enough to unlock powerful features: one served over HTTPS, or from `localhost` (or `127.0.0.1`). Those secure-context features include Service Workers, geolocation, camera and microphone.
 
 So on `http://localhost:3000` the camera and Service Workers work without HTTPS. The same page opened as `http://192.168.1.10:3000` from your phone does not count as `localhost`, and the browser blocks both.
 
@@ -68,11 +68,11 @@ The same app runs in several places, and they do not all use HTTPS. Plain HTTP o
 
 The gaps between development and production cause a predictable set of bugs:
 
-- A cookie marked `Secure` is not sent over plain HTTP. Chrome and Firefox make an exception for `localhost`, but Safari does not, so a login that works in Chrome can silently fail in Safari during development.
+- A cookie marked `Secure` is not sent over plain HTTP. Modern browsers (including Safari 17.4+) make an exception for `localhost`, though older Safari versions did not, and the exception still does not apply to non-localhost LAN IPs such as `http://192.168.1.10:3000`—so a login that works on `localhost` can silently fail when tested from another device over plain HTTP.
 - A cookie with `SameSite=None` must also be `Secure`, so it disappears on plain HTTP. See [Authentication: session vs JWT](/blog/authentication-session-vs-jwt) for cookie attributes.
 - The OAuth redirect URL registered with the provider says `https://example.com/callback`, not `http://localhost:3000/callback`.
 - CORS allows one origin, but the page is served from another.
-- Mixed content: an HTTPS page that loads an `http://` image is blocked.
+- Mixed content: on an HTTPS page, modern browsers block active mixed content (`http://` `<script>`, CSS, `fetch()`, `<iframe>`) outright, and autoupgrade passive mixed content (`http://` images, audio, video) to HTTPS (failing to load if the host does not support HTTPS).
 
 Staging and environment variables catch most of these; [Deployment and environment setup](/blog/deployment-and-env-setup) covers them. Most static hosts issue certificates for you automatically.
 

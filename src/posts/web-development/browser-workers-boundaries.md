@@ -16,7 +16,7 @@ draft: false
 
 A message between the page and a Web Worker is **structured cloned**: copied, not shared. That has limits and a cost.
 
-- Functions, DOM nodes and class methods cannot be cloned. A class instance arrives as a plain object without its methods.
+- Functions and DOM nodes cannot be cloned at all — passing them throws a `DataCloneError`. Class instances do not throw, but they silently lose their prototype and arrive as plain objects without methods.
 - Copying a large value takes time and memory on both sides.
 
 For big binary data, **transfer** it instead. The memory moves to the worker without copying, and the sender loses it.
@@ -31,13 +31,25 @@ console.log(buffer.byteLength)             // 0: it now belongs to the worker
 
 Typical transferables are `ArrayBuffer`, `ImageBitmap`, `OffscreenCanvas` and `MessagePort`. Example: an 8 MB image buffer sent to a worker for filtering is copied by default; transferring it costs almost nothing.
 
+## Shared memory: `SharedArrayBuffer` and `Atomics`
+
+When threads must read and write the same bytes without transferring ownership back and forth (for example, audio DSP, video codecs, or WebAssembly multithreading), use `SharedArrayBuffer` paired with `Atomics` for lock-free synchronization. Because of Spectre-class side-channel mitigations, browsers only expose `SharedArrayBuffer` under **Cross-Origin Isolation**, which requires two HTTP response headers on the document:
+
+```http
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+```
+
+(Where third-party subresources cannot send `Cross-Origin-Resource-Policy` headers, `credentialless` can replace `require-corp`.) The trade-off is strict isolation: third-party iframes, embeds, and cross-origin OAuth popups that rely on `window.opener` can break unless configured to cooperate.
+
 ## Messages are plumbing; a library can hide it
 
-Raw workers talk through `postMessage`, so every call needs a message format, a way to match replies to questions, and error handling. Comlink is a 1.1 kB library that wraps `postMessage` so you call the worker's functions as if they were local, with `await`. The alternative is writing the messages yourself, which is fine for one or two message types and tedious beyond that.
+Raw workers talk through `postMessage`, so every call needs a message format, a way to match replies to questions, and error handling. Comlink is a 1.1 kB library that wraps `postMessage` so you call the worker's functions as if they were local, with `await` (and `Comlink.transfer(value, [buffer])` when you still want zero-copy transfers). The alternative is writing the messages yourself, which is fine for one or two message types and tedious beyond that.
 
 ## Service Worker rules that trip people up
 
-- **Scope.** A Service Worker controls the pages at or below the folder it is served from. `/sw.js` can control the whole site; `/app/sw.js` controls only `/app/*`. A worker cannot widen its own scope, which is why it usually lives at the root.
+- **Scope.** A Service Worker controls the pages at or below the folder it is served from. `/sw.js` can control the whole site; `/app/sw.js` controls only `/app/*`. A worker cannot widen its own scope unless the server explicitly sends a `Service-Worker-Allowed` response header, which is why it usually lives at the root.
+- **Never cache `sw.js` as immutable.** Browsers detect Service Worker updates by doing a byte-for-byte comparison of the worker script. Serve `sw.js` with `Cache-Control: no-cache` and keep its filename stable — never give it a content hash or `max-age=31536000, immutable`, or clients can stay stuck on an old worker until the cache expires.
 - **Test the production build.** Service Worker setups are often switched off in development, so caching is not active there. Verify with a production build and check Application → Service Workers in the browser's developer tools.
 - **Update behaviour.** A new worker installs but waits until old pages close, unless you call `skipWaiting`. Decide what you want, and what to tell the user.
 - **HTTPS only.** Service Workers register only on HTTPS or `localhost`, so testing from a LAN IP address fails.

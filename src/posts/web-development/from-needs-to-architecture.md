@@ -17,7 +17,7 @@ The last two articles can be joined into one flow: two questions pick a renderin
 ## Three questions
 
 1. **Do you need search engines to find the page, or a preview when it is shared?** If not, build a **SPA** (single-page app, rendered in the browser). Example: a dashboard behind a login.
-2. **If yes: is the content known at build time?** If so, use **SSG**. If not, use **SSR**. Example: documentation is SSG; a product page with live stock is SSR.
+2. **If yes: is the content known at build time?** If so, use **SSG**. If not, use **SSR**—or hybrid rendering (**ISR**, **Partial Prerendering (PPR)**, or **Islands**) when most of the page is static and only part of it changes per request. Example: documentation is SSG; a product page with live stock uses SSR or hybrid rendering.
 3. **Do you need server-side logic such as an API, a login or a database?** This question is not on the main path because it can sit beside any of the three rendering modes. See [When you need a backend](/blog/when-you-need-a-backend) for how to answer it.
 
 The interaction question from the previous article does not change the rendering mode. It changes how much work stays in the browser once the mode is chosen.
@@ -31,7 +31,7 @@ The interaction question from the previous article does not change the rendering
 | Many dynamic pages, personalized content, SEO needed | SSR | Next.js, Nuxt |
 | An API, a login or a database (question 3) | Add a backend | A full-stack framework such as Next.js, a BaaS, or serverless functions |
 
-Next.js appears in more than one row because one framework can serve several architectures. You choose, per project or even per page, whether it exports static files, renders on a server or hosts API routes.
+Next.js appears in more than one row because one framework can serve several architectures. When running with a server runtime, you can mix static pages, SSR, and API routes within the same project on a per-route basis. Static export (`output: 'export'`), by contrast, is project-wide: it outputs pure static files for static hosting and disables SSR and API routes.
 
 Two other needs sit outside this flow: publishing a library (Vite library mode) and sharing code between apps (a monorepo, for example with pnpm workspaces).
 

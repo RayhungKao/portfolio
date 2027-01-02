@@ -6,7 +6,7 @@ title: "Web Worker 與 Service Worker"
 
 兩者都是在頁面之外執行的 JavaScript，名字裡也都有「worker」。但它們的相似處就到此為止。
 
-![Where a Web Worker and a Service Worker sit in the browser](diagram:web-worker-vs-service-worker-position)
+![Web Worker 與 Service Worker 在瀏覽器中的位置](diagram:web-worker-vs-service-worker-position)
 
 | | Web Worker | Service Worker |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ title: "Web Worker 與 Service Worker"
 | 服務範圍 | 只服務建立它的那個頁面 | 整個網站的所有分頁 |
 | 例子 | 排序 200,000 筆資料但不讓畫面凍結 | 搭捷運沒訊號時，仍能打開剛看過的新聞文章 |
 
-兩者有兩個共同限制：都不能碰 DOM，所以無法讀取或修改畫面上的內容。Service Worker 另外要求使用 HTTPS，開發時則允許 `localhost`。
+兩者有兩個共同限制：都不能碰 DOM 或 `window`，所以無法讀取或修改畫面上的內容；且兩者與頁面之間的通訊都必須跨越非同步的 `postMessage` 邊界。此外，Service Worker 還需要 Secure Context（正式環境使用 HTTPS，開發時允許 `localhost`）。
 
 ## Web Worker：把繁重工作移出 main thread
 
@@ -29,21 +29,30 @@ self.onmessage = (e: MessageEvent<number[]>) => {
 }
 
 // 在 React 元件中
+const workerRef = useRef<Worker | null>(null)
+
 useEffect(() => {
-  const worker = new Worker(new URL('./sort.worker.ts', import.meta.url))
-  worker.onmessage = (e) => setSorted(e.data)
-  worker.postMessage(numbers)
-  return () => worker.terminate()
+  const worker = new Worker(new URL('./sort.worker.ts', import.meta.url), { type: 'module' })
+  worker.onmessage = (e: MessageEvent<number[]>) => setSorted(e.data)
+  workerRef.current = worker
+  return () => {
+    worker.terminate()
+    workerRef.current = null
+  }
+}, [])
+
+useEffect(() => {
+  workerRef.current?.postMessage(numbers)
 }, [numbers])
 ```
 
-`new URL(…, import.meta.url)` 這種寫法，能讓 bundler 把 worker 檔案分開打包。在 Next.js 裡，`new Worker` 必須放在 `useEffect` 裡面：server rendering 時沒有瀏覽器，也沒有 `Worker`，寫在模組頂層會直接報錯。Cleanup function 則負責在元件卸載時終止 worker。
+`new URL(…, import.meta.url)` 這種寫法，能讓 bundler 把 worker 檔案分開打包，而 `{ type: 'module' }` 允許在 worker 內使用 ES import。把 worker 存在 `useRef` 中，可以避免每次 `numbers` 變動都重新銷毀並建立執行緒；第二個 effect 只負責送出新輸入。在 Next.js 裡，於 `useEffect` 中建立 worker 也能避免 server rendering 時因沒有瀏覽器與 `Worker` 而回報錯誤。Cleanup function 則負責在元件卸載時終止 worker。
 
 ## Service Worker：瀏覽器裡的可程式化 proxy
 
 Service Worker 是瀏覽器在背景隨時待命的一段腳本。頁面發出的每個請求都會先經過它，由它決定怎麼處理。
 
-![What a Service Worker can do with each request](diagram:service-worker-request-decision)
+![Service Worker 對每個請求能做的處理決策](diagram:service-worker-request-decision)
 
 由此衍生出四種用途：
 
@@ -56,19 +65,32 @@ Service Worker 是瀏覽器在背景隨時待命的一段腳本。頁面發出�
 
 其中你最常設定的會是快取策略。
 
-![Three caching strategies a Service Worker can use](diagram:service-worker-cache-strategies)
+![Service Worker 可使用的三種快取策略](diagram:service-worker-cache-strategies)
 
 *Cache first* 適合很少變動的檔案，例如 logo。*Network first* 適合必須保持最新的資料，網路不通時再用快取墊底。*Stale-while-revalidate* 會先立刻用快取回應，同時在背景抓新版來更新快取。
 
-以下是一個最精簡的 cache-first worker 以及它的註冊寫法：
+以下是一個最精簡的 worker，包含舊快取清理、HTML 導覽走 Network-First、靜態資源走 Cache-First：
 
 ```js
 // public/sw.js
 const CACHE = 'app-v1'
 self.addEventListener('install', (e) =>
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/logo.svg']))))
-self.addEventListener('fetch', (e) =>
-  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request))))
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/logo.svg']))))
+
+self.addEventListener('activate', (e) =>
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))))
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return
+  if (e.request.mode === 'navigate') {
+    // HTML 走 Network-First，避免部署後一直卡在舊版頁面
+    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)))
+    return
+  }
+  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)))
+})
 
 // 在頁面中註冊一次
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
@@ -76,15 +98,15 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
 
 ## 三個常見的坑
 
-![How a new Service Worker version takes over](diagram:service-worker-update-timeline)
+![新版 Service Worker 接手的時間軸](diagram:service-worker-update-timeline)
 
 | 坑 | 會發生什麼事 | 該怎麼做 |
 | --- | --- | --- |
 | 更新沒有生效 | 新版本裝好了，但會等到所有跑著舊版的分頁都關掉才接手，使用者因此一直看到舊版程式。 | 為快取名稱加上版本號。只有在你能接受中途切換版本時，才使用 `skipWaiting()` 與 `clients.claim()`。 |
 | 快取到私密資料 | 在 `/api/me` 套用 cache-first 規則，在共用裝置上可能把前一位使用者的資料顯示給下一個人。 | 只快取公開的靜態檔案，絕不快取需要登入驗證的回應。 |
-| 只在 HTTPS 下運作 | 在純 HTTP 環境下，註冊會靜默失敗。 | 正式環境使用 HTTPS，開發時使用 `localhost`。 |
+| 只在 HTTPS 下運作 | 在非 Secure Context（純 HTTP）下，`navigator.serviceWorker` 為 `undefined`，因此註冊根本不會執行。 | 正式環境使用 HTTPS，開發時使用 `localhost`。 |
 
-要除錯時，打開 Chrome DevTools，切到 Application 面板並選擇 Service Workers。你可以在這裡看到 active 和 waiting 的版本、強制更新，以及清除快取。Lighthouse 則提供 PWA 檢查，會回報還缺了哪些項目。
+要除錯時，打開 Chrome DevTools 並切到 Application 面板：**Service Workers** 可以檢視 active 與 waiting 版本、強制更新，以及略過或取消註冊 worker；**Manifest** 則可檢查可安裝性與圖示設定（Google 已於 2024 年 5 月在 Lighthouse 12 中移除獨立的 PWA 稽核分類）。
 
 > [!NOTE] 其他相關內容
 > 資料傳進 worker 時會發生什麼事、Service Worker 的 scope 與更新規則，以及相關的快取函式庫，請見[瀏覽器 Worker](/blog/browser-workers-boundaries)。至於從 queue 拿工作來做的 server 端 worker，請見 [Queue 與 worker](/blog/queues-and-workers)。

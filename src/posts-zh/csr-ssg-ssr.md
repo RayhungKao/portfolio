@@ -6,13 +6,13 @@ title: "HTML 是什麼時候產生的：CSR、SSG 與 SSR"
 
 這三種渲染模式的差別只有一件事：**HTML 是在什麼時候產生的**。
 
-![The three modes differ in when the page HTML is produced](diagram:when-html-is-produced)
+![三種渲染模式的差異在於頁面 HTML 產生的時間點](diagram:when-html-is-produced)
 
 每一列都有一格特別標出來，那就是該頁面的 HTML 真正誕生的時間點。
 
 ## CSR：Client-side rendering
 
-HTML 只是一個空殼，由 JavaScript 在瀏覽器裡把內容組出來。部署起來最單純，因為產出只有靜態檔案，而且在頁面之間切換非常順滑。代價是第一次載入得等 JavaScript 下載並執行完，而不跑 JavaScript 的爬蟲只會看到一個空殼，所以 SEO 比較弱。
+HTML 只是一個空殼，由 JavaScript 在瀏覽器裡把內容組出來。部署起來最單純，因為產出只有靜態檔案，而且在頁面之間切換非常順暢。代價是第一次載入得等 JavaScript 下載並執行完——這會拖累 Largest Contentful Paint（LCP）——而且 SEO 與連結分享較弱：Googlebot 會在延遲的第二波階段才執行 JavaScript，而社群平台的連結預覽機器人（Open Graph）和許多 AI 爬蟲根本不執行 JavaScript，只會看到一個空殼。
 
 常見用途：儀表板、SaaS 工具與創作工具。範例：登入後才進得去的管理後台畫面。
 
@@ -40,15 +40,21 @@ SSG 和 SSR 送來的 HTML 只是純靜態的標記：畫面看得到內容，�
 
 所以 SSG 和 SSR 會先 pre-render 出 HTML，再靠 hydration 讓這份 HTML 變得能互動。CSR 沒有 pre-render，自然也就沒有東西需要 hydrate。
 
-![What the page looks like at each step, pre-rendered versus CSR](diagram:hydration-steps)
+![預先渲染與 CSR 在每個階段的畫面狀態比較](diagram:hydration-steps)
 
 在上面那一列（SSG 或 SSR），HTML 會先送達，所以內容很快就能看到，但按鈕在 JavaScript 接手之前都不會有作用。CSR 那一列沒有 hydration：HTML 是空的，由 JavaScript 從零開始把畫面建出來。
 
 具體來說，送來的 HTML 裡已經有一顆按鈕，但這顆按鈕身上沒有 click handler。到了瀏覽器之後，React 會再執行一次你的元件（因為先前已經執行過一次來產出 HTML），把它們跟頁面上既有的 HTML 對起來，把 click handler 掛上去，而不是把原本的 HTML 丟掉重畫。代價是 JavaScript 還是得先下載完、跑完，畫面才會開始回應。React 用兩種方式減輕這個負擔：Selective hydration 會一塊一塊讓頁面變得可互動，並且優先處理使用者先點到的那一塊；Server Components 則只在伺服器上執行，它們的程式碼根本不會送到瀏覽器，也就完全不需要 hydrate。
 
-## 渲染模式可以混用
+Hydration 也要求瀏覽器第一次渲染的結果必須與伺服器產出的 HTML 完全一致。如果在初始渲染期間讀取瀏覽器專屬 API（例如 `window`）或非決定性的值（例如 `Date.now()` 或 `Math.random()`），就會發生 **hydration mismatch**，迫使框架發出警告，甚至丟棄並重新渲染該區塊。
 
-同一個網站裡，不同頁面可以用不同的模式：首頁用 SSG、商品頁用 SSR、管理後台用 CSR。讓你不必大費周章就能把這幾種模式混在一起用，正是框架能提供的很大一部分價值。
+## 渲染模式可以混用，也能融合
+
+同一個網站裡，不同頁面可以用不同的模式：首頁用 SSG、商品頁用 SSR、管理後台用 CSR。現代框架還會進一步融合這三種基礎模式，避免非黑即白的取捨：
+
+- **ISR 與隨需重新驗證（on-demand revalidation）**：像 SSG 一樣提供預先渲染的 HTML，再依排程或在 CMS webhook 觸發時於背景重新產生單一頁面——不必重建整個網站就能保持內容最新。
+- **Streaming SSR（`<Suspense>`）**：伺服器不必等到最慢的資料庫查詢完成才送出第一個位元組，而是先即時串流頁面外殼，待各個查詢完成後再把 `<Suspense>` 區塊依序補上。
+- **Partial Prerendering（PPR）、Next.js 16 `use cache` 與 Islands**：即使在*同一個*頁面裡，靜態與動態也能共存——透過 PPR 或 Next.js 16 的 `use cache` 指令先立即送出靜態外殼並串流補入動態區塊，或是像 Astro 的 Islands 架構一樣，以靜態 HTML 為主，只針對獨立的互動元件依需求進行 hydration。
 
 ## 渲染模式和後端是兩件分開的事
 
@@ -56,11 +62,11 @@ SSG 和 SSR 送來的 HTML 只是純靜態的標記：畫面看得到內容，�
 
 用 CSR 或 SSG 時，瀏覽器是從 CDN 拿頁面檔案；如果頁面需要每位使用者專屬的資料，JavaScript 再去呼叫後端 API，由後端讀資料庫並回傳 JSON。
 
-![CSR and SSG: files from a CDN, data from an API](diagram:csr-ssg-request-flow)
+![CSR 與 SSG 的請求流程：靜態檔案來自 CDN，資料來自 API](diagram:csr-ssg-request-flow)
 
 用 SSR 時，則是後端自己把完整的 HTML 產出來，順手在過程中把資料庫讀完，而 JavaScript 和 CSS 依然是從 CDN 來。
 
-![SSR: the backend returns finished HTML](diagram:ssr-request-flow)
+![SSR 的請求流程：後端直接回傳完整的 HTML](diagram:ssr-request-flow)
 
 所以「SSR」只是擁有後端的其中一種做法，不是唯一的一種。幾種做法之間怎麼挑，請見[全端框架，還是獨立的後端](/blog/full-stack-or-separate-backend)。
 

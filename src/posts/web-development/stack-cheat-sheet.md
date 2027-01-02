@@ -27,16 +27,16 @@ The three stacks match three architectures: A is a SPA, B is SSG, C is SSR. A an
 ## How to start
 
 - Unsure whether you need SEO: start with A, and pre-render some routes later (moving towards B).
-- Content mostly fixed: pick B.
+- Content mostly fixed: pick B. If pages update periodically or mix a static shell with dynamic islands, frameworks like Next.js bridge B and C with ISR (Incremental Static Regeneration) and PPR (`use cache`).
 - Each visitor sees different content and the page must be found by search: pick C.
 
 ## Settings cheat sheet
 
 | Item | Recommendation |
 | --- | --- |
-| Node | Pin the version; Vite 8 needs 20.19+ or 22.12+ |
+| Node | Pin to Node 22 or 24 LTS (Node 20 reached EOL in April 2026); Next.js 16 requires `>=20.9.0` and Vite 8 needs 20.19+ or 22.12+ |
 | Package manager | pnpm or npm; one per project; pin it with the `packageManager` field |
-| CI | Strict install, type check, build, deploy |
+| CI | Strict install, lint, type check, test, build, deploy |
 | Type check | `tsc --noEmit`; use `tsc -b` when there are project references |
 | Environment variables | Only those with the client prefix (`VITE_`, `NEXT_PUBLIC_`) reach the client; no secrets there |
 | SPA deployment | Set a history fallback; set `base` for a sub-path |

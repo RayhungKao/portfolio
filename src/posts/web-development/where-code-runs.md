@@ -40,7 +40,7 @@ Example: a drawing app that follows the mouse and paints on a `<canvas>`.
 
 **Rendering modes are an answer to this question.** A single-page app (SPA) does most of the work in the browser. Static site generation (SSG) does it at build time. Server-side rendering (SSR) does it on the server. [CSR, SSG and SSR](/blog/csr-ssg-ssr) compares them.
 
-**Objects exist only in some places.** `window`, `document` and canvas exist in the browser. At build time and on the server, you run in Node.js, where they do not exist. Code that touches `window` at the top of a file crashes the build.
+**Objects exist only in some places.** `window`, `document` and canvas exist in the browser. At build time and on the server, code runs in a server runtime—such as Node.js, Bun, Deno, or an Edge runtime (like Cloudflare Workers or Vercel Edge, which expose standard Web APIs without Node APIs like `fs`)—where browser globals do not exist. Code that touches `window` at the top of a file crashes the build.
 
 ## Server versus browser
 
@@ -48,7 +48,7 @@ Example: a drawing app that follows the mouse and paints on a `<canvas>`.
 | --- | --- | --- |
 | Who provides and runs it | You or a cloud provider | The user's device |
 | How many people it serves | Shared by everyone | One copy per open tab |
-| Can it be trusted | Mostly: you control the code | No, users can change anything |
+| Can it be trusted | You control the execution environment, never trust client input | No, users can change anything |
 | What it can reach | Databases, files, internal services | The DOM, canvas, `localStorage`, user actions |
 | Who pays for the compute | You | The user's device |
 | When it exists | Always on, or started on demand | While the page is open (a Service Worker is the exception) |

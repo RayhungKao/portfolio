@@ -2,11 +2,11 @@
 title: "為什麼工具這麼多：從 script 標籤到整個工具鏈"
 ---
 
-**你會學到：** 為什麼 module、套件、compiler、bundler 和框架會一個接一個出現，以及怎麼把工具鏈看成一條環環相扣的鏈條，而不是一堆零散的名詞。
+**你會學到：** 為什麼模組、套件、compiler、bundler 和框架會一個接一個出現，以及怎麼把工具鏈看成一條環環相扣的鏈條，而不是一堆零散的名詞。
 
 這串工具清單乍看之下很嚇人，但只要你看出來，其實每一個工具都是在解決專案長大之後冒出來的新問題，整件事就清楚了。
 
-![The toolchain as a chain of problems](diagram:toolchain-chain)
+![由一連串問題串起的前端工具鏈](diagram:toolchain-chain)
 
 這個順序是依照邏輯排的，不是嚴格的歷史順序。每一個工具，後面都會有專文介紹。
 
@@ -16,7 +16,7 @@ title: "為什麼工具這麼多：從 script 標籤到整個工具鏈"
 
 ## 1. ES modules
 
-`import` 和 `export` 讓每個檔案都有自己獨立的 scope，你只匯出想給別人用的東西。範例：`import { formatDate } from "./date.js"` 只拉進一個函式，完全不會碰到其他東西。
+`import` 和 `export` 讓每個檔案都有自己獨立的 scope，你只匯出想給別人用的東西。範例：`import { formatDate } from "./date.js"` 只引入一個函式，完全不會碰到其他東西。
 
 ## 2. 套件管理工具（Package manager）
 
@@ -28,7 +28,7 @@ title: "為什麼工具這麼多：從 script 標籤到整個工具鏈"
 
 ## 4. Bundler
 
-幾百個小模組代表要發幾百個請求，裡面還夾雜很多根本沒用到的程式碼。Bundler 會把它們合併成幾個最佳化過的檔案。請見[Compiler 與 Bundler](/blog/compiler-and-bundler)。
+即使在 HTTP/2 與 HTTP/3 下，載入幾百個未打包的 ES 模組仍會引發多層巢狀的網路請求瀑布（waterfall），因為瀏覽器得一層一層解析 import，同時還會送出沒用到的程式碼。Bundler 會事先解析模組相依圖，將它們合併成幾個最佳化過的檔案——藉此實現 tree-shaking、code splitting、壓縮（minification）以及用於快取的 content-hashed 檔名。請見[Compiler 與 Bundler](/blog/compiler-and-bundler)。
 
 ## 5. 框架（Framework）
 
@@ -36,7 +36,7 @@ title: "為什麼工具這麼多：從 script 標籤到整個工具鏈"
 
 ## 這些工具通常會打包在一起
 
-實務上你很少需要一個一個挑工具。像 Vite 或 webpack 這類 build tool 裡面就包了 compiler 和 bundler；像 Next.js 這樣的框架裡面又包了 build tool。搞懂這條鏈條的好處是，哪天東西壞掉時，你會知道自己現在站在哪一層。
+實務上你很少需要一個一個挑工具。像 Vite（底層為 Rolldown）、Turbopack，或較早期的 webpack 這類 build tool 裡面就包了 compiler 和 bundler；像 Next.js 這樣的框架裡面又包了 build tool。搞懂這條鏈條的好處是，哪天東西壞掉時，你會知道自己現在站在哪一層。
 
 > [!PRINCIPLE] 核心原則
 > 工具鏈是一連串隨著專案變大而浮現的問題，每一個問題都有一個對應的工具來解。後面的文章會一節一節講清楚。

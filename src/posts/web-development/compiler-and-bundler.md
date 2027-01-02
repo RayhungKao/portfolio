@@ -30,9 +30,9 @@ export function Hello({ name }: Props) {
 
 ```js
 // Output
-import { jsx as _jsx } from "react/jsx-runtime";
+import { jsxs as _jsxs } from "react/jsx-runtime";
 export function Hello({ name }) {
-  return _jsx("h1", { children: ["Hi, ", name] });
+  return _jsxs("h1", { children: ["Hi, ", name] });
 }
 ```
 
@@ -81,8 +81,8 @@ esbuild does both jobs, so it appears in both rows.
 
 ## Two limits to know
 
-- Because files are converted one at a time, TypeScript features that need information from other files (for example using a `const enum` across files) break. Turning on `isolatedModules` in `tsconfig.json` makes TypeScript report them early.
-- Tree-shaking depends on static `import` and `export`. A module with side effects at load time cannot be safely removed, and a package can use the `sideEffects` field to tell the bundler.
+- Because files are converted one at a time, TypeScript features that need information from other files (for example using a `const enum` across files) break. Turning on `isolatedModules`, `verbatimModuleSyntax`, and `erasableSyntaxOnly` in `tsconfig.json` makes TypeScript catch cross-file and non-erasable syntax early.
+- Tree-shaking depends on static `import` and `export`. By default, bundlers assume modules may have side effects at load time and keep them. A package opts *out* of that assumption with `"sideEffects": false` in `package.json`—or an array such as `["*.css"]` so side-effect-only CSS imports are not stripped.
 
 > [!PRINCIPLE] Core principle
 > A compiler rewrites one file; a bundler reorganises the whole project.

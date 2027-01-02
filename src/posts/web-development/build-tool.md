@@ -25,14 +25,18 @@ On the left, development processes only the files that are requested. On the rig
 
 | Tool | Position | Notes |
 | --- | --- | --- |
-| Vite | Dev server plus build; not tied to one framework | The base of frameworks such as Nuxt, SvelteKit and Astro; since Vite 8 it runs on Rolldown and Oxc |
+| Vite | Dev server plus build; not tied to one framework | The base of frameworks such as Nuxt, SvelteKit and Astro; Vite 5–7 used esbuild and Rollup, and since Vite 8 it runs on Rolldown and Oxc |
 | webpack | The veteran bundler with very flexible configuration | Also bundles during development, so large projects start more slowly |
-| Turbopack | The bundler built into Next.js | Mainly used inside Next.js |
+| Turbopack | The bundler built into Next.js | Default in Next.js 16; incremental bundling with persistent caching |
 | Rolldown / Rollup / esbuild | A bundler or its engine | Usually wrapped by a tool like Vite, rarely used directly |
 
 ## Why Vite's dev server is fast
 
 It does not bundle the source up front. The browser requests files one by one as native ES modules, and the server transforms just the requested file on the spot. Dependencies, which rarely change, are pre-bundled once (pre-bundling), because some packages ship as CommonJS or contain hundreds of small internal modules. When you edit a file, only that module is updated (HMR).
+
+## How Turbopack stays fast
+
+Turbopack takes a different path from Vite's unbundled dev server. Written in Rust and the default bundler in Next.js 16, it bundles incrementally: only the modules needed for the route you actually visit are compiled and bundled, and persistent caching reuses prior work across restarts so unchanged modules are not rebuilt.
 
 ## What HMR is
 
@@ -55,7 +59,7 @@ Development does not bundle and the build does, so modules load differently. Bef
 
 ## Type checking is not the build tool's job
 
-A compiler only strips types and does not check them. Type checking belongs to `tsc`, usually run in the editor and in CI.
+A standalone compiler only strips types and does not check them, so `vite build` does not run type checking by default—type checking belongs to `tsc`, usually run in the editor and in CI. Some framework builds wrap this step for you: `next build`, for example, runs TypeScript type checking by default.
 
 > [!PRINCIPLE] Core principle
 > Development optimises for fast feedback and the build optimises for output quality, so one tool does different things in each mode.

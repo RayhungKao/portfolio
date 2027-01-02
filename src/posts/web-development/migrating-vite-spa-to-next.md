@@ -23,8 +23,9 @@ A single-page app (the CSR of [CSR, SSG and SSR](/blog/csr-ssg-ssr)) answers eve
 | `<head>`, fonts and scripts in `index.html` | `app/layout.tsx` | The root layout owns `<html>`, metadata and the site frame |
 | `import.meta.glob` to read Markdown | `fs` on the server, at build time | Next.js has no such API, and reading files belongs at build time anyway |
 | `import.meta.env.BASE_URL` | `env` in `next.config.ts` inlining `NEXT_PUBLIC_BASE_PATH` | The prefix now comes from the Next.js config |
-| `import x from './a.svg?raw'` | A script turns each `.svg` into a TypeScript module | Next.js does not support `?raw` |
-| A hand-written History API router plus a `404.html` fallback | `usePathname()`, `useRouter()`; every URL has a real HTML file | The framework owns routing, so no fallback trick is needed |
+| `import.meta.env.VITE_*` | `process.env.NEXT_PUBLIC_*` | Client-exposed env vars use the `NEXT_PUBLIC_` prefix in Next.js |
+| `import x from './a.svg?raw'` | A script turns each `.svg` into a TS module (or read via `fs.readFileSync` in a Server Component / a custom Turbopack `raw-loader` rule) | Next.js does not support `?raw` out of the box |
+| A hand-written History API router (or React Router / TanStack Router: `<Outlet />`, `useNavigate()`) plus a `404.html` fallback | `layout.tsx` `children`, `usePathname()`, `useRouter()`; every URL has a real HTML file | The framework owns routing, so no fallback trick is needed |
 | One `App` component for every page | One page per URL, shared parts in a layout | See [App Router and layouts](/blog/app-router-and-layouts) |
 | `vite.config.ts`, `vite/client` types | Removed; use `next.config.ts` | The toolchain changed |
 
@@ -36,10 +37,10 @@ A single-page app (the CSR of [CSR, SSG and SSR](/blog/csr-ssg-ssr)) answers eve
 
 ## How to verify
 
-1. **Build in a clean environment.** An installed `node_modules` holds native files for its platform and cannot be shared across platforms. Run `npm install` again on another machine or in CI, then build.
+1. **Build in a clean environment.** An installed `node_modules` holds native files for its platform and cannot be shared across platforms. Run `npm ci` (a strict lockfile install) on another machine or in CI, then build.
 2. **Check the output.** Every expected URL has an HTML file in `out/`, and links and assets carry the prefix (for example `/portfolio/_next/…`).
 3. **Run the real flows in a headless browser.** The home page, navigation, opening a deep URL directly, keyboard use, the browser's back and forward buttons, switching views, whether the theme survives a refresh, and that the console shows no errors.
-4. **Say honestly what was not verified.** For example, whether a navigation really avoids a full page reload has to be confirmed in a real browser's Network panel. A changing URL alone does not prove it.
+4. **Say honestly what was not verified.** For example, a changing URL alone does not prove a navigation avoided a full page reload — confirm it in a browser's Network panel, or assert it programmatically in headless Playwright (for instance by checking that a marker on `window` survives navigation or that no new `document` request fires).
 
 ## Debt left behind
 
